@@ -9,3 +9,12 @@ binding = "ASSETS"
 [[kv_namespaces]]
 binding = "DARTS_KV"
 id = "58369e83682e4612baa0fb4a75e75804"
+
+[[durable_objects.bindings]]
+name = "DARTS_ROOM"
+class_name = "DartsRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["DartsRoom"]
+

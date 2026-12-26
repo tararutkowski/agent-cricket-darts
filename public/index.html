@@ -1368,6 +1368,32 @@
       color: var(--chalk-soft);
       letter-spacing: 0.03em;
     }
+    .rm-players-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 5px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(240, 236, 224, 0.12);
+    }
+    .rm-player-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(240, 236, 224, 0.06);
+      border: 1px solid rgba(240, 236, 224, 0.12);
+      font-size: 0.72rem;
+      color: var(--chalk-soft);
+      font-variant-numeric: tabular-nums;
+    }
+    .rm-player-chip.active {
+      background: rgba(229, 201, 114, 0.16);
+      border-color: rgba(229, 201, 114, 0.55);
+      color: var(--chalk-white);
+      font-weight: 700;
+    }
     .rm-board-wrap {
       position: relative;
       display: flex;
@@ -1622,7 +1648,7 @@
 
       <div style="display:flex;gap:8px;margin-top:auto;">
         <button id="menu-sound" class="ui-btn" style="flex:1;">Sound: On</button>
-        <button id="menu-restart" class="ui-btn" style="flex:1;">Restart</button>
+        <button id="menu-restart" class="ui-btn ui-btn-accent" style="flex:1;">New Game</button>
       </div>
     </div>
   </aside>
@@ -2104,34 +2130,80 @@
     let stateSaveTimer = null;
     const shouldPlaySound = () => settings.soundEnabled && !isRemoteMode;
 
+    let lastStateVersion = 0;
+
+    function buildLiveStateSnapshot() {
+      return {
+        match: cloneSnap(match),
+        roster,
+        activePlayerIds,
+        viewMode: settings.viewMode,
+        turnMode: settings.turnMode,
+        pullSeconds: settings.pullSeconds
+      };
+    }
+
     function broadcastAction(body) {
       if (!isHostedHttp() || isApplyingRemote) return;
+      const hasAtomicSnap = Boolean(body && body.stateSnapshot);
       fetch('/api/hit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...body, clientId: MY_CLIENT_ID })
-      }).catch(() => {});
-      scheduleStateSave();
+      })
+        .then(r => r.ok ? r.json() : null)
+        .then(d => {
+          if (d && typeof d.stateVersion === 'number' && d.stateVersion > lastStateVersion) {
+            lastStateVersion = d.stateVersion;
+          }
+        })
+        .catch(() => {});
+      if (!hasAtomicSnap) scheduleStateSave();
+      else clearTimeout(stateSaveTimer);
     }
 
     function scheduleStateSave() {
       if (!isHostedHttp() || isApplyingRemote) return;
       clearTimeout(stateSaveTimer);
       stateSaveTimer = setTimeout(() => {
-        const snap = {
-          match: cloneSnap(match),
-          roster,
-          activePlayerIds,
-          viewMode: settings.viewMode,
-          turnMode: settings.turnMode,
-          pullSeconds: settings.pullSeconds
-        };
         fetch('/api/state', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(snap)
-        }).catch(() => {});
-      }, 240);
+          body: JSON.stringify({ ...buildLiveStateSnapshot(), clientId: MY_CLIENT_ID })
+        })
+          .then(r => r.ok ? r.json() : null)
+          .then(d => {
+            if (d && typeof d.stateVersion === 'number' && d.stateVersion > lastStateVersion) {
+              lastStateVersion = d.stateVersion;
+            }
+          })
+          .catch(() => {});
+      }, 180);
+    }
+
+    function startFreshMatch(gameId, variantId, opts = {}) {
+      const { broadcast = true, feedback = '' } = opts;
+      hideStinger();
+      clearShield();
+      hideTurnReadyBanner();
+      closeModals();
+      closeDrawers();
+      lastVictory = null;
+      match = createMatch(gameId, variantId);
+      const def = getGameDef(match.gameId);
+      lastRemoteFeedback = feedback || `Started new ${def.name} game on TV`;
+      if (broadcast) {
+        broadcastAction({
+          action: 'new_game',
+          payload: {
+            gameId: match.gameId,
+            variantId: match.variantId,
+            freshMatch: cloneSnap(match)
+          },
+          stateSnapshot: buildLiveStateSnapshot()
+        });
+      }
+      renderAll();
     }
 
     function flashAlexaEdge() {
@@ -2369,8 +2441,8 @@
       }
 
       const top = events[0];
-      if (top && settings.animationsEnabled) {
-        if (settings.soundEnabled) {
+      if (top && settings.animationsEnabled && !isRemoteMode) {
+        if (shouldPlaySound()) {
           if (top.type==='bust'||top.type==='triple_miss') sfx.sad();
           else if (top.type==='number_closed') sfx.stamp();
           else if (top.type==='hat_trick'||top.type==='ton_180'||top.type==='ton_100') sfx.fanfare();
@@ -3020,9 +3092,18 @@
       const rem = Math.max(0, shieldEndTime - Date.now());
       const secText = isManual ? 'HOLD' : `${Math.ceil(rem / 1000)}s`;
 
+      const playersStripHtml = match.players.map((p, idx) => {
+        const fl = PLAYER_FLIGHTS[idx % PLAYER_FLIGHTS.length];
+        const act = idx === match.currentPlayerIndex;
+        const marksInfo = def.layout === 'cricket'
+          ? ` · ${CRICKET_TARGETS.filter(t => p.marks[t] >= 3).length}/7`
+          : '';
+        return `<span class="rm-player-chip ${act ? 'active' : ''}"><span class="flight-dot" style="background:${fl.main};width:7px;height:7px;"></span>${esc(p.name)}: ${playerDisplayScore(p)}${marksInfo}</span>`;
+      }).join('');
+
       shell.innerHTML = `
         <div class="rm-topbar">
-          <div class="rm-badge"><span class="rm-live-dot"></span>Phone Remote · ${esc(def.name)}</div>
+          <div class="rm-badge"><span class="rm-live-dot"></span>Phone Remote · ${esc(def.name)} · Rd ${match.round}</div>
           <button id="rm-exit-btn" class="ui-btn" style="padding:5px 10px;font-size:0.74rem;">TV View</button>
         </div>
 
@@ -3035,6 +3116,7 @@
             <span class="rm-turn-need">${esc(needLine)}</span>
             <span style="font-family:var(--font-mono);font-size:0.74rem;color:var(--chalk-muted);">${isPull ? 'Pull Darts' : `Dart ${dnum}/3`}</span>
           </div>
+          <div class="rm-players-strip">${playersStripHtml}</div>
         </div>
 
         ${isPull ? `
@@ -3074,7 +3156,7 @@
         <div class="rm-tool-row">
           <button id="rm-games" class="ui-btn">Switch Game</button>
           <button id="rm-players" class="ui-btn">Players</button>
-          <button id="rm-restart" class="ui-btn">Restart</button>
+          <button id="rm-restart" class="ui-btn ui-btn-accent">New Game</button>
         </div>
       `;
 
@@ -3090,11 +3172,10 @@
       document.getElementById('rm-games').onclick = openGames;
       document.getElementById('rm-players').onclick = () => { renderPlayersList(); openModal('modal-players'); };
       document.getElementById('rm-restart').onclick = () => {
-        broadcastAction({ action: 'restart' });
-        clearShield(); hideTurnReadyBanner();
-        match = createMatch(match.gameId, match.variantId);
-        lastRemoteFeedback = 'Restarted match on TV';
-        renderAll();
+        startFreshMatch(match.gameId, match.variantId, {
+          broadcast: true,
+          feedback: `New ${def.name} game started on TV (Rd 1 · Scores 0)`
+        });
       };
 
       shell.querySelectorAll('[data-rm-view]').forEach(btn => {
@@ -3148,8 +3229,18 @@
     let syncTimerUI = () => {};
 
     function openGames() {
+      const curDef = getGameDef(match.gameId);
       const cats = [...new Set(GAME_CATALOG.map(g=>g.category))], b = document.getElementById('modal-games-body');
-      b.innerHTML = cats.map(c=>`<div class="game-cat-heading">${esc(c)}</div><div class="game-grid">${
+      const quickResetBar = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin-bottom:14px;border-radius:10px;background:rgba(229,201,114,0.12);border:1.5px solid rgba(229,201,114,0.45);">
+          <div style="min-width:0;">
+            <div style="font-weight:700;font-size:0.9rem;color:var(--chalk-yellow);">New ${esc(curDef.name)} Game</div>
+            <div style="font-size:0.74rem;color:var(--chalk-soft);">Wipes all scores &amp; marks back to Round 1 on TV</div>
+          </div>
+          <button id="btn-modal-new-current" class="ui-btn ui-btn-accent" style="white-space:nowrap;font-weight:700;">New Game</button>
+        </div>
+      `;
+      b.innerHTML = quickResetBar + cats.map(c=>`<div class="game-cat-heading">${esc(c)}</div><div class="game-grid">${
         GAME_CATALOG.filter(g=>g.category===c).map(g=>`<div class="game-card ${match.gameId===g.id?'selected':''}" data-g="${g.id}" data-v="${g.variants[0].id}">
           <div class="game-card-top"><span class="game-card-name">${esc(g.name)}</span><span class="game-card-code">${g.code}</span></div>
           <div class="game-card-desc">${esc(g.summary)}</div>
@@ -3157,12 +3248,12 @@
         </div>`).join('')
       }</div>`).join('');
       const startPickedGame = (gameId, variantId) => {
-        broadcastAction({ action: 'new_game', payload: { gameId, variantId } });
-        clearShield(); hideTurnReadyBanner();
-        match = createMatch(gameId, variantId);
-        lastRemoteFeedback = `Switched TV to ${getGameDef(gameId).name}`;
-        closeModals(); renderAll();
+        startFreshMatch(gameId, variantId, {
+          broadcast: true,
+          feedback: `Started new ${getGameDef(gameId).name} game on TV`
+        });
       };
+      document.getElementById('btn-modal-new-current').onclick = () => startPickedGame(match.gameId, match.variantId);
       b.querySelectorAll('.variant-btn').forEach(el=>el.onclick=(e)=>{ e.stopPropagation(); startPickedGame(el.dataset.g, el.dataset.v); });
       b.querySelectorAll('.game-card').forEach(el=>el.onclick=()=> startPickedGame(el.dataset.g, el.dataset.v));
       openModal('modal-games');
@@ -3233,11 +3324,12 @@
         ${info.rankAchieved?`<div class="top3-banner">NEW ALL-TIME TOP 3 RECORD — ${esc(w.name)} ranked #${info.rankAchieved} in ${esc(def.name)}</div>`:''}
         <div style="text-align:center;padding:6px 0 16px;"><div class="drawer-section-label">Winner</div><h3 style="margin:4px 0;font-family:var(--font-hand);font-size:2.1rem;">${esc(w.name)}</h3><div style="font-size:0.88rem;color:var(--chalk-muted);">${esc(def.name)} · ${esc(match.winReason)}</div></div>
         ${info.top3.map((r,i)=>`<div class="list-row ${i===0?'rank-1':''}"><div style="display:flex;align-items:center;gap:10px;"><span class="rank-num">0${i+1}</span><strong>${esc(r.playerName)}</strong></div><strong>${esc(r.metricDisplay)}</strong></div>`).join('')}
-        <div style="display:flex;justify-content:center;gap:10px;margin-top:18px;"><button id="v-rematch" class="ui-btn ui-btn-solid">Rematch</button><button id="v-games" class="ui-btn">Switch Game</button></div>`;
-      document.getElementById('v-rematch').onclick = ()=>{
-        broadcastAction({ action: 'restart' });
-        match = createMatch(match.gameId, match.variantId);
-        closeModals(); renderAll();
+        <div style="display:flex;justify-content:center;gap:10px;margin-top:18px;"><button id="v-rematch" class="ui-btn ui-btn-solid">New Game (Rematch)</button><button id="v-games" class="ui-btn">Switch Game</button></div>`;
+      document.getElementById('v-rematch').onclick = () => {
+        startFreshMatch(match.gameId, match.variantId, {
+          broadcast: true,
+          feedback: `New ${def.name} rematch started on TV`
+        });
       };
       document.getElementById('v-games').onclick = openGames;
       openModal('modal-victory');
@@ -3293,10 +3385,10 @@
       document.getElementById('menu-miss').onclick = () => handleDart(0,0);
       document.getElementById('menu-next').onclick = () => nextTurn(false);
       document.getElementById('menu-restart').onclick = () => {
-        broadcastAction({ action: 'restart' });
-        clearShield(); hideTurnReadyBanner();
-        match = createMatch(match.gameId, match.variantId);
-        closeDrawers(); renderAll();
+        startFreshMatch(match.gameId, match.variantId, {
+          broadcast: true,
+          feedback: `New ${getGameDef(match.gameId).name} game started`
+        });
       };
       const snd = document.getElementById('menu-sound');
       snd.textContent = settings.soundEnabled ? 'Sound: On' : 'Sound: Off';
@@ -3350,11 +3442,16 @@
         roster.push(p); activePlayerIds.push(p.id); persist(); inp.value = ''; renderPlayersList();
       };
       document.getElementById('btn-apply-players').onclick = () => {
-        broadcastAction({ action: 'set_players', payload: { roster, activePlayerIds, restart: true } });
-        clearShield(); hideTurnReadyBanner();
+        hideStinger(); clearShield(); hideTurnReadyBanner(); closeModals(); closeDrawers();
+        lastVictory = null;
         match = createMatch(match.gameId, match.variantId);
-        lastRemoteFeedback = 'Updated players on TV';
-        closeModals(); renderAll();
+        lastRemoteFeedback = 'Updated players & started new game on TV';
+        broadcastAction({
+          action: 'set_players',
+          payload: { roster, activePlayerIds, restart: true, freshMatch: cloneSnap(match) },
+          stateSnapshot: buildLiveStateSnapshot()
+        });
+        renderAll();
       };
       document.getElementById('btn-save-alexa').onclick = () => {
         settings.animationsEnabled = document.getElementById('chk-anim-enabled').checked;
@@ -3389,6 +3486,21 @@
       startLiveBoardSync();
     }
 
+    function applyFreshMatchPayload(gameId, variantId, freshMatch) {
+      hideStinger();
+      clearShield();
+      hideTurnReadyBanner();
+      closeModals();
+      closeDrawers();
+      lastVictory = null;
+      if (freshMatch && Array.isArray(freshMatch.players) && freshMatch.players.length) {
+        match = { ...freshMatch, history: [] };
+      } else {
+        match = createMatch(gameId || match.gameId, variantId || match.variantId);
+      }
+      renderAll();
+    }
+
     function applyRemoteEvent(ev) {
       if (ev.clientId && ev.clientId === MY_CLIENT_ID) return;
       isApplyingRemote = true;
@@ -3402,28 +3514,26 @@
         } else if (ev.action === 'set_view' && ev.payload && ev.payload.mode) {
           setViewMode(ev.payload.mode, false);
         } else if (ev.action === 'new_game' && ev.payload) {
-          clearShield(); hideTurnReadyBanner();
-          match = createMatch(ev.payload.gameId, ev.payload.variantId);
-          closeModals(); renderAll();
+          applyFreshMatchPayload(ev.payload.gameId, ev.payload.variantId, ev.payload.freshMatch);
         } else if (ev.action === 'restart') {
-          clearShield(); hideTurnReadyBanner();
-          match = createMatch(match.gameId, match.variantId);
-          closeModals(); renderAll();
+          applyFreshMatchPayload(
+            ev.payload && ev.payload.gameId,
+            ev.payload && ev.payload.variantId,
+            ev.payload && ev.payload.freshMatch
+          );
         } else if (ev.action === 'set_players' && ev.payload) {
           if (Array.isArray(ev.payload.roster) && ev.payload.roster.length) roster = ev.payload.roster;
           if (Array.isArray(ev.payload.activePlayerIds) && ev.payload.activePlayerIds.length) activePlayerIds = ev.payload.activePlayerIds;
           persist();
           if (ev.payload.restart) {
-            clearShield(); hideTurnReadyBanner();
-            match = createMatch(match.gameId, match.variantId);
-            closeModals();
+            applyFreshMatchPayload(match.gameId, match.variantId, ev.payload.freshMatch);
           } else {
             match.players.forEach(mp => {
               const rp = roster.find(r => r.id === mp.id);
               if (rp && typeof rp.pullSeconds === 'number') mp.pullSeconds = rp.pullSeconds;
             });
+            renderAll();
           }
-          renderAll();
         } else if (ev.action === 'set_timer' && ev.payload) {
           if (ev.payload.turnMode) settings.turnMode = ev.payload.turnMode;
           if (typeof ev.payload.pullSeconds === 'number') settings.pullSeconds = clampSeconds(ev.payload.pullSeconds);
@@ -3440,7 +3550,7 @@
       if (!isHostedHttp()) return;
       const statusEl = document.getElementById('esp32-sync-status');
 
-      fetch('/api/records')
+      fetch('/api/records', { cache: 'no-store' })
         .then(r => r.ok ? r.json() : null)
         .then(data => {
           if (data && data.ok && data.records && typeof data.records === 'object') {
@@ -3451,14 +3561,22 @@
           }
         }).catch(() => {});
 
-      // Hydrate latest live match state so opening a Phone Remote or refreshing TV starts in sync
-      fetch('/api/state', { cache: 'no-store' })
-        .then(r => r.ok ? r.json() : null)
-        .then(data => {
+      const hydrateFromServerState = async () => {
+        try {
+          const r = await fetch(`/api/state?_t=${Date.now()}`, { cache: 'no-store' });
+          if (!r.ok) return;
+          const data = await r.json();
+          if (typeof data.stateVersion === 'number' && data.stateVersion > lastStateVersion) {
+            lastStateVersion = data.stateVersion;
+          }
           const st = data && data.ok ? data.state : null;
           if (!st || !st.match || (st.updatedAt && Date.now() - st.updatedAt > 6 * 3600 * 1000)) return;
           isApplyingRemote = true;
           try {
+            hideStinger();
+            clearShield();
+            hideTurnReadyBanner();
+            lastVictory = null;
             if (Array.isArray(st.roster) && st.roster.length) roster = st.roster;
             if (Array.isArray(st.activePlayerIds) && st.activePlayerIds.length) activePlayerIds = st.activePlayerIds;
             if (st.turnMode) settings.turnMode = st.turnMode;
@@ -3471,7 +3589,11 @@
           } finally {
             isApplyingRemote = false;
           }
-        }).catch(() => {});
+        } catch {}
+      };
+
+      // Hydrate latest live match state on boot
+      hydrateFromServerState();
 
       let lastSeq = null;
       let inFlight = false;
@@ -3480,19 +3602,25 @@
         if (inFlight) return;
         inFlight = true;
         try {
-          const url = lastSeq === null ? '/api/poll?since=0' : `/api/poll?since=${lastSeq}`;
+          const url = lastSeq === null
+            ? `/api/poll?since=0&_t=${Date.now()}`
+            : `/api/poll?since=${lastSeq}&_t=${Date.now()}`;
           const res = await fetch(url, { cache: 'no-store' });
           if (!res.ok) return;
           const data = await res.json();
           if (lastSeq === null) {
             lastSeq = typeof data.seq === 'number' ? data.seq : 0;
+            if (typeof data.stateVersion === 'number' && data.stateVersion > lastStateVersion) {
+              lastStateVersion = data.stateVersion;
+            }
             if (statusEl) statusEl.textContent = 'Live Sync Active · Phone & ESP32';
             return;
           }
           if (typeof data.seq === 'number' && data.seq > lastSeq) {
             lastSeq = data.seq;
           }
-          if (Array.isArray(data.events) && data.events.length) {
+          const hasEvents = Array.isArray(data.events) && data.events.length > 0;
+          if (hasEvents) {
             for (const ev of data.events) {
               applyRemoteEvent(ev);
               if (statusEl && typeof ev.value === 'number' && typeof ev.mult === 'number') {
@@ -3500,6 +3628,12 @@
                 statusEl.textContent = `Live Sync · Last hit: ${lbl}`;
               }
             }
+            if (typeof data.stateVersion === 'number' && data.stateVersion > lastStateVersion) {
+              lastStateVersion = data.stateVersion;
+            }
+          } else if (typeof data.stateVersion === 'number' && data.stateVersion > lastStateVersion) {
+            // Self-heal if events were missed (e.g. tab slept or brief Wi-Fi drop)
+            await hydrateFromServerState();
           }
         } catch {
           // ignore transient offline hiccups
