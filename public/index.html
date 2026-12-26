@@ -2132,8 +2132,6 @@
     let stateSaveTimer = null;
     const shouldPlaySound = () => settings.soundEnabled && !isRemoteMode;
 
-    let lastStateVersion = 0;
-
     function buildLiveStateSnapshot() {
       return {
         match: cloneSnap(match),
@@ -2141,46 +2139,22 @@
         activePlayerIds,
         viewMode: settings.viewMode,
         turnMode: settings.turnMode,
-        pullSeconds: settings.pullSeconds
+        pullSeconds: settings.pullSeconds,
+        shieldRemainingMs: match.phase === 'pull_darts' && settings.turnMode === 'timed'
+          ? Math.max(0, shieldEndTime - Date.now())
+          : 0,
+        shieldDurationMs: match.phase === 'pull_darts' ? shieldDurationMs : 0
       };
     }
 
     function broadcastAction(body) {
       if (!isHostedHttp() || isApplyingRemote) return;
-      const hasAtomicSnap = Boolean(body && body.stateSnapshot);
+      const stateSnapshot = body.stateSnapshot || buildLiveStateSnapshot();
       fetch('/api/hit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...body, clientId: MY_CLIENT_ID })
-      })
-        .then(r => r.ok ? r.json() : null)
-        .then(d => {
-          if (d && typeof d.stateVersion === 'number' && d.stateVersion > lastStateVersion) {
-            lastStateVersion = d.stateVersion;
-          }
-        })
-        .catch(() => {});
-      if (!hasAtomicSnap) scheduleStateSave();
-      else clearTimeout(stateSaveTimer);
-    }
-
-    function scheduleStateSave() {
-      if (!isHostedHttp() || isApplyingRemote) return;
-      clearTimeout(stateSaveTimer);
-      stateSaveTimer = setTimeout(() => {
-        fetch('/api/state', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...buildLiveStateSnapshot(), clientId: MY_CLIENT_ID })
-        })
-          .then(r => r.ok ? r.json() : null)
-          .then(d => {
-            if (d && typeof d.stateVersion === 'number' && d.stateVersion > lastStateVersion) {
-              lastStateVersion = d.stateVersion;
-            }
-          })
-          .catch(() => {});
-      }, 180);
+        body: JSON.stringify({ ...body, clientId: MY_CLIENT_ID, stateSnapshot })
+      }).catch(() => {});
     }
 
     function startFreshMatch(gameId, variantId, opts = {}) {
@@ -2201,8 +2175,7 @@
             gameId: match.gameId,
             variantId: match.variantId,
             freshMatch: cloneSnap(match)
-          },
-          stateSnapshot: buildLiveStateSnapshot()
+          }
         });
       }
       renderAll();
@@ -2227,13 +2200,17 @@
 
     function handleDart(value, mult) {
       if (match.phase === 'finished') return;
-      broadcastAction({ value, mult });
       const dLabel = makeDart(value, mult);
-      lastRemoteFeedback = isRemoteMode ? `Sent ${dLabel.shortLabel} (+${dLabel.points}) to TV` : `${dLabel.shortLabel} (+${dLabel.points})`;
       hideTurnReadyBanner();
       if (stingerActive && match.phase === 'playing') hideStinger();
 
       if (match.phase === 'pull_darts') {
+        if (isRemoteMode && !isApplyingRemote) {
+          const nxt = match.players[(match.currentPlayerIndex + 1) % match.players.length];
+          lastRemoteFeedback = `Pull Darts active — tap Ready for ${nxt.name}'s turn`;
+          renderPhoneRemote();
+          return;
+        }
         shieldAbsorbed += 1;
         if (settings.turnMode === 'timed') {
           shieldEndTime = Math.min(shieldMaxEndTime, Math.max(shieldEndTime, Date.now() + 3000));
@@ -2249,6 +2226,8 @@
         if (isRemoteMode) renderPhoneRemote();
         return;
       }
+
+      lastRemoteFeedback = isRemoteMode ? `Sent ${dLabel.shortLabel} (+${dLabel.points}) to TV` : `${dLabel.shortLabel} (+${dLabel.points})`;
 
       match.history = [...match.history.slice(-25), cloneSnap(match)];
       const dart = makeDart(value, mult);
@@ -2390,7 +2369,7 @@
         else if (match.turnDarts.every(d=>d.value===0)) events.push({type:'triple_miss',player:p.name});
       }
 
-      if (settings.soundEnabled) {
+      if (shouldPlaySound()) {
         if (value===0||mult===0) sfx.miss();
         else if (value===25) sfx.bull();
         else sfx.hit(mult);
@@ -2399,10 +2378,11 @@
       const showedStinger = handleEvents(events);
       if (match.phase !== 'finished' && (endedEarly || match.turnDarts.length >= 3)) {
         p.roundsPlayed += 1; match.phase = 'pull_darts';
-        if (settings.soundEnabled && !showedStinger) sfx.lock();
+        if (shouldPlaySound() && !showedStinger) sfx.lock();
         if (showedStinger) { pendingShieldAfterStinger = true; document.body.classList.add('state-pull-darts'); }
         else startShield();
       }
+      broadcastAction({ value, mult });
       renderAll();
     }
 
@@ -2567,13 +2547,13 @@
 
     function addExtraPullSeconds(ms = 10000) {
       if (match.phase !== 'pull_darts') return;
-      broadcastAction({ action: 'add_time', payload: { ms } });
       shieldDurationMs += ms;
       shieldEndTime += ms;
       shieldMaxEndTime += ms;
       const bmsg = document.getElementById('timer-bump-msg');
       if (bmsg) bmsg.textContent = `Added +${Math.round(ms / 1000)} seconds`;
       lastRemoteFeedback = `Added +${Math.round(ms / 1000)}s to TV timer`;
+      broadcastAction({ action: 'add_time', payload: { ms } });
       updateShieldVisuals();
     }
 
@@ -2596,41 +2576,51 @@
       if (rmSec) rmSec.textContent = isManual ? 'HOLD' : `${Math.ceil(rem / 1000)}s`;
     }
 
-    function startShield() {
+    function startShield(overrideRemMs = null, overrideDurMs = null) {
       clearShield();
       hideTurnReadyBanner();
       document.body.classList.add('state-pull-darts');
       shieldAbsorbed = 0;
 
-      if (settings.turnMode === 'instant') { setTimeout(() => nextTurn(true), 220); return; }
+      if (settings.turnMode === 'instant') {
+        if (!isRemoteMode) setTimeout(() => nextTurn(false), 220);
+        return;
+      }
       if (settings.turnMode === 'manual') {
         shieldDurationMs = 0; shieldEndTime = 0;
-        renderBigTimerCard();
-        if (isRemoteMode) renderPhoneRemote();
+        if (!isRemoteMode) renderBigTimerCard();
+        else renderPhoneRemote();
         return;
       }
 
       const cur = match.players[match.currentPlayerIndex];
       const sec = getPlayerPullSeconds(cur);
-      shieldDurationMs = sec * 1000;
+      const baseDur = sec * 1000;
+      shieldDurationMs = overrideDurMs && overrideDurMs > 0 ? overrideDurMs : baseDur;
+      const remMs = overrideRemMs !== null && overrideRemMs > 0 ? overrideRemMs : shieldDurationMs;
       const now = Date.now();
-      shieldEndTime = now + shieldDurationMs;
-      shieldMaxEndTime = now + shieldDurationMs + 20000;
+      shieldEndTime = now + remMs;
+      shieldMaxEndTime = now + remMs + 20000;
 
-      renderBigTimerCard();
-      if (isRemoteMode) renderPhoneRemote();
+      if (!isRemoteMode) renderBigTimerCard();
+      else renderPhoneRemote();
 
       shieldTimer = setInterval(() => {
-        const rem = Math.max(0, shieldEndTime - Date.now());
+        const diff = shieldEndTime - Date.now();
         updateShieldVisuals();
-        if (rem <= 0) { clearShield(); nextTurn(true); }
+        if (!isRemoteMode && diff <= 0) {
+          clearShield();
+          nextTurn(false);
+        } else if (isRemoteMode && diff <= -1500) {
+          clearShield();
+          nextTurn(false);
+        }
       }, 60);
     }
 
     function nextTurn(fromAutoTimer = false) {
       if (match.phase === 'finished') return;
       const isAuto = fromAutoTimer === true;
-      if (!isAuto) broadcastAction({ action: 'next' });
       clearShield();
       match.history = [...match.history.slice(-25), cloneSnap(match)];
       if (match.phase === 'playing') match.players[match.currentPlayerIndex].roundsPlayed += 1;
@@ -2644,6 +2634,7 @@
           const hb = getGameDef(match.gameId).higherIsBetter; let bi = 0;
           for (let i=1;i<match.players.length;i++) if (hb?match.players[i].score>match.players[bi].score:match.players[i].score<match.players[bi].score) bi=i;
           match.phase='finished'; match.winnerIndex=bi; match.winReason=`Finished with ${match.players[bi].score}`;
+          if (!isAuto) broadcastAction({ action: 'next' });
           handleEvents([{type:'game_win',player:match.players[bi].name}]); renderAll(); return;
         }
         match.round += 1;
@@ -2651,19 +2642,23 @@
       match.currentPlayerIndex = nxt; match.turnDarts = []; match.turnStartScore = match.players[nxt].score;
       match.phase = 'playing';
       lastRemoteFeedback = `${match.players[nxt].name}'s turn`;
+      if (!isAuto) broadcastAction({ action: 'next' });
       if (shouldPlaySound()) sfx.turn();
       renderAll();
-      showTurnReadyBanner();
+      if (!isRemoteMode) showTurnReadyBanner();
     }
 
     function undo() {
       if (!match.history.length && match.phase !== 'pull_darts') return;
-      broadcastAction({ action: 'undo' });
       clearShield();
       hideTurnReadyBanner();
-      if (!match.history.length) return;
-      match = { ...match.history[match.history.length - 1], history: match.history.slice(0, -1) };
+      if (match.history.length) {
+        match = { ...match.history[match.history.length - 1], history: match.history.slice(0, -1) };
+      } else if (match.phase === 'pull_darts') {
+        match.phase = 'playing';
+      }
       lastRemoteFeedback = 'Undid last action on TV';
+      broadcastAction({ action: 'undo' });
       renderAll();
     }
 
@@ -3503,11 +3498,106 @@
       renderAll();
     }
 
-    function applyRemoteEvent(ev) {
-      if (ev.clientId && ev.clientId === MY_CLIENT_ID) return;
+    function applyFullServerState(st, opts = {}) {
+      if (!st || !st.match) return;
+      if (opts.checkAge && st.updatedAt && Date.now() - st.updatedAt > 6 * 3600 * 1000) return;
+      const keepHistory = opts.keepHistory ? (match.history || []) : [];
+      const prevPhase = match.phase;
+      const prevApplying = isApplyingRemote;
       isApplyingRemote = true;
       try {
-        if (ev.action === 'next') {
+        if (!opts.keepStinger) hideStinger();
+        if (st.match.phase !== 'pull_darts') {
+          clearShield();
+        }
+        hideTurnReadyBanner();
+        if (st.match.phase !== 'finished') lastVictory = null;
+        if (Array.isArray(st.roster) && st.roster.length) roster = st.roster;
+        if (Array.isArray(st.activePlayerIds) && st.activePlayerIds.length) activePlayerIds = st.activePlayerIds;
+        if (st.turnMode) settings.turnMode = st.turnMode;
+        if (typeof st.pullSeconds === 'number') settings.pullSeconds = clampSeconds(st.pullSeconds);
+
+        match = { ...JSON.parse(JSON.stringify(st.match)), history: keepHistory };
+
+        if (match.phase === 'pull_darts') {
+          const remMs = typeof st.shieldRemainingMs === 'number' && st.shieldRemainingMs > 0
+            ? st.shieldRemainingMs
+            : null;
+          const durMs = typeof st.shieldDurationMs === 'number' && st.shieldDurationMs > 0
+            ? st.shieldDurationMs
+            : null;
+          if (opts.onBoot && !remMs && settings.turnMode === 'timed') {
+            match.phase = 'playing';
+            clearShield();
+          } else if (prevPhase !== 'pull_darts' || !shieldTimer) {
+            startShield(remMs, durMs);
+          } else if (remMs !== null) {
+            shieldDurationMs = durMs || shieldDurationMs;
+            shieldEndTime = Date.now() + remMs;
+            shieldMaxEndTime = shieldEndTime + 20000;
+            updateShieldVisuals();
+          }
+        }
+
+        persist();
+        syncTimerUI();
+        if (st.viewMode && VIEW_ORDER.includes(st.viewMode) && settings.viewMode !== st.viewMode) {
+          setViewMode(st.viewMode, false);
+        } else {
+          renderAll();
+        }
+        if (!isRemoteMode && match.phase === 'playing' && match.turnDarts.length === 0) {
+          showTurnReadyBanner();
+        }
+      } finally {
+        isApplyingRemote = prevApplying;
+      }
+    }
+
+    function applyRemoteEvent(ev) {
+      if (ev.clientId && ev.clientId === MY_CLIENT_ID) return;
+      const snap = ev.stateSnapshot && ev.stateSnapshot.match ? ev.stateSnapshot : null;
+      isApplyingRemote = true;
+      try {
+        if (ev.action === 'new_game' || ev.action === 'restart') {
+          if (snap) {
+            applyFullServerState(snap, { keepHistory: false });
+          } else {
+            applyFreshMatchPayload(
+              ev.payload && ev.payload.gameId,
+              ev.payload && ev.payload.variantId,
+              ev.payload && ev.payload.freshMatch
+            );
+          }
+        } else if (typeof ev.value === 'number' && typeof ev.mult === 'number') {
+          // Run handleDart so TV plays SFX, bowling animations, and Alexa flash!
+          // If the local phase drifted into pull_darts while remote was playing, clear shield first.
+          if (snap && match.phase === 'pull_darts' && snap.match.phase === 'playing') {
+            clearShield();
+            match.phase = 'playing';
+          }
+          handleDart(ev.value, ev.mult);
+          // Reconcile if anything differed between iPad and Phone (keeps both 100% locked together)
+          if (snap && (
+            match.currentPlayerIndex !== snap.match.currentPlayerIndex ||
+            match.round !== snap.match.round ||
+            match.phase !== snap.match.phase ||
+            match.turnDarts.length !== snap.match.turnDarts.length
+          )) {
+            applyFullServerState(snap, { keepHistory: true, keepStinger: true });
+          }
+        } else if (snap) {
+          // Authoritative full-state sync for next, undo, add_time, set_view, set_players, set_timer
+          if (ev.action === 'next' && shouldPlaySound()) sfx.turn();
+          if (ev.action === 'next' && snap.match.players[snap.match.currentPlayerIndex]) {
+            lastRemoteFeedback = `${snap.match.players[snap.match.currentPlayerIndex].name}'s turn`;
+          } else if (ev.action === 'undo') {
+            lastRemoteFeedback = 'Undid last action';
+          } else if (ev.action === 'add_time') {
+            lastRemoteFeedback = 'Added +10s to timer';
+          }
+          applyFullServerState(snap, { keepHistory: ev.action !== 'set_players' });
+        } else if (ev.action === 'next') {
           nextTurn(false);
         } else if (ev.action === 'undo') {
           undo();
@@ -3515,14 +3605,6 @@
           addExtraPullSeconds((ev.payload && ev.payload.ms) || 10000);
         } else if (ev.action === 'set_view' && ev.payload && ev.payload.mode) {
           setViewMode(ev.payload.mode, false);
-        } else if (ev.action === 'new_game' && ev.payload) {
-          applyFreshMatchPayload(ev.payload.gameId, ev.payload.variantId, ev.payload.freshMatch);
-        } else if (ev.action === 'restart') {
-          applyFreshMatchPayload(
-            ev.payload && ev.payload.gameId,
-            ev.payload && ev.payload.variantId,
-            ev.payload && ev.payload.freshMatch
-          );
         } else if (ev.action === 'set_players' && ev.payload) {
           if (Array.isArray(ev.payload.roster) && ev.payload.roster.length) roster = ev.payload.roster;
           if (Array.isArray(ev.payload.activePlayerIds) && ev.payload.activePlayerIds.length) activePlayerIds = ev.payload.activePlayerIds;
@@ -3540,8 +3622,6 @@
           if (ev.payload.turnMode) settings.turnMode = ev.payload.turnMode;
           if (typeof ev.payload.pullSeconds === 'number') settings.pullSeconds = clampSeconds(ev.payload.pullSeconds);
           persist(); syncTimerUI();
-        } else if (typeof ev.value === 'number' && typeof ev.mult === 'number') {
-          handleDart(ev.value, ev.mult);
         }
       } finally {
         isApplyingRemote = false;
@@ -3563,42 +3643,21 @@
           }
         }).catch(() => {});
 
-      const hydrateFromServerState = async () => {
+      let lastSeq = null;
+      let inFlight = false;
+
+      const hydrateOnBoot = async () => {
         try {
           const r = await fetch(`/api/state?_t=${Date.now()}`, { cache: 'no-store' });
           if (!r.ok) return;
           const data = await r.json();
-          if (typeof data.stateVersion === 'number' && data.stateVersion > lastStateVersion) {
-            lastStateVersion = data.stateVersion;
+          if (typeof data.seq === 'number') lastSeq = data.seq;
+          if (data && data.ok && data.state) {
+            applyFullServerState(data.state, { checkAge: true, onBoot: true });
           }
-          const st = data && data.ok ? data.state : null;
-          if (!st || !st.match || (st.updatedAt && Date.now() - st.updatedAt > 6 * 3600 * 1000)) return;
-          isApplyingRemote = true;
-          try {
-            hideStinger();
-            clearShield();
-            hideTurnReadyBanner();
-            lastVictory = null;
-            if (Array.isArray(st.roster) && st.roster.length) roster = st.roster;
-            if (Array.isArray(st.activePlayerIds) && st.activePlayerIds.length) activePlayerIds = st.activePlayerIds;
-            if (st.turnMode) settings.turnMode = st.turnMode;
-            if (typeof st.pullSeconds === 'number') settings.pullSeconds = clampSeconds(st.pullSeconds);
-            match = { ...st.match, history: [] };
-            if (match.phase === 'pull_darts') match.phase = 'playing';
-            persist(); syncTimerUI();
-            if (st.viewMode && VIEW_ORDER.includes(st.viewMode)) setViewMode(st.viewMode, false);
-            else renderAll();
-          } finally {
-            isApplyingRemote = false;
-          }
+          if (statusEl) statusEl.textContent = 'Live Sync Active · Phone, iPad & ESP32';
         } catch {}
       };
-
-      // Hydrate latest live match state on boot
-      hydrateFromServerState();
-
-      let lastSeq = null;
-      let inFlight = false;
 
       const pollOnce = async () => {
         if (inFlight) return;
@@ -3612,17 +3671,18 @@
           const data = await res.json();
           if (lastSeq === null) {
             lastSeq = typeof data.seq === 'number' ? data.seq : 0;
-            if (typeof data.stateVersion === 'number' && data.stateVersion > lastStateVersion) {
-              lastStateVersion = data.stateVersion;
-            }
-            if (statusEl) statusEl.textContent = 'Live Sync Active · Phone & ESP32';
+            if (statusEl) statusEl.textContent = 'Live Sync Active · Phone, iPad & ESP32';
+            return;
+          }
+          if (data.resync) {
+            lastSeq = typeof data.seq === 'number' ? data.seq : 0;
+            if (data.state) applyFullServerState(data.state, { keepHistory: false });
             return;
           }
           if (typeof data.seq === 'number' && data.seq > lastSeq) {
             lastSeq = data.seq;
           }
-          const hasEvents = Array.isArray(data.events) && data.events.length > 0;
-          if (hasEvents) {
+          if (Array.isArray(data.events) && data.events.length) {
             for (const ev of data.events) {
               applyRemoteEvent(ev);
               if (statusEl && typeof ev.value === 'number' && typeof ev.mult === 'number') {
@@ -3630,12 +3690,6 @@
                 statusEl.textContent = `Live Sync · Last hit: ${lbl}`;
               }
             }
-            if (typeof data.stateVersion === 'number' && data.stateVersion > lastStateVersion) {
-              lastStateVersion = data.stateVersion;
-            }
-          } else if (typeof data.stateVersion === 'number' && data.stateVersion > lastStateVersion) {
-            // Self-heal if events were missed (e.g. tab slept or brief Wi-Fi drop)
-            await hydrateFromServerState();
           }
         } catch {
           // ignore transient offline hiccups
@@ -3644,8 +3698,15 @@
         }
       };
 
-      pollOnce();
-      setInterval(pollOnce, 350);
+      hydrateOnBoot().then(() => {
+        pollOnce();
+        setInterval(pollOnce, 350);
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') pollOnce();
+      });
+      window.addEventListener('focus', () => pollOnce());
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
