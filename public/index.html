@@ -584,26 +584,28 @@
        ============================================================ */
     .board-view-layout {
       width: 100%;
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
       flex: 1;
       display: grid;
-      grid-template-columns: minmax(0, 1.18fr) minmax(240px, 0.82fr);
-      align-items: center;
+      grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+      align-items: stretch;
       gap: 20px;
       padding: 4px 0;
     }
 
     .board-view-canvas {
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 8px;
       width: 100%;
       min-width: 0;
     }
 
     .live-dartboard-svg {
-      width: min(100%, 54vh, 470px);
+      width: min(100%, 52vh, 445px);
       height: auto;
       user-select: none;
       filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.45));
@@ -638,110 +640,81 @@
       animation: dartImpactPulse 0.65s ease-out forwards;
     }
 
+    .bv-board-caption {
+      font-family: var(--font-score);
+      font-size: 0.98rem;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--chalk-yellow);
+      text-align: center;
+      filter: url(#chalk-rough);
+    }
+
     .board-view-side {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      justify-content: center;
       min-width: 0;
-      padding-left: 16px;
+      padding-left: 18px;
       border-left: 1px solid rgba(226, 221, 206, 0.18);
     }
 
-    .bv-active-head {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-    }
-    .bv-eyebrow {
-      font-family: var(--font-score);
-      font-size: 0.88rem;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--chalk-yellow);
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      filter: url(#chalk-rough);
-    }
     .flight-dot {
       width: 10px;
       height: 10px;
       border-radius: 50%;
       display: inline-block;
-      border: 1.5px solid rgba(255, 255, 255, 0.7);
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
       flex-shrink: 0;
-    }
-    .bv-player-name {
-      font-family: var(--font-hand);
-      font-size: clamp(1.8rem, 3.2vw, 2.75rem);
-      font-weight: 700;
-      line-height: 1.05;
-      color: var(--chalk-white);
-      filter: url(#chalk-rough);
-    }
-    .bv-player-score {
-      font-family: var(--font-score);
-      font-size: clamp(3.4rem, 6.8vw, 5.4rem);
-      font-weight: 700;
-      line-height: 0.94;
-      font-variant-numeric: tabular-nums;
-      color: var(--chalk-white);
-      margin-top: 2px;
-      filter: url(#chalk-rough);
-    }
-    .bv-last-call {
-      font-family: var(--font-score);
-      font-size: 1.02rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--chalk-yellow);
-      margin-top: 4px;
+      vertical-align: middle;
     }
 
-    .bv-cricket-mini {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px 10px;
-      padding: 8px 0;
-      border-top: 1px solid rgba(226, 221, 206, 0.16);
-      border-bottom: 1px solid rgba(226, 221, 206, 0.16);
+    /* Classic Cricket grid tuned cleanly for side-by-side Board View */
+    .board-view-side .cricket-board {
+      height: 100%;
     }
-    .bv-cricket-mini .spot-target-item { min-width: 34px; }
-    .bv-cricket-mini .spot-target-num { font-size: 0.96rem; }
-    .bv-cricket-mini .mark-svg { width: 22px; height: 22px; }
-
-    .bv-roster {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
+    .board-view-side .cricket-header-row {
+      padding-bottom: 6px;
     }
-    .bv-roster-row {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 5px 8px;
-      border-radius: 6px;
-      color: var(--chalk-muted);
-    }
-    .bv-roster-row.active {
-      background: rgba(240, 236, 224, 0.08);
-      color: var(--chalk-white);
-    }
-    .bv-roster-left {
+    .board-view-side .cricket-player-name {
+      font-size: clamp(1.25rem, 2.2vw, 1.95rem);
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      min-width: 0;
-      font-family: var(--font-hand);
-      font-size: 1.25rem;
+      justify-content: center;
+      gap: 7px;
     }
-    .bv-roster-score {
-      font-family: var(--font-score);
-      font-size: 1.55rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      filter: url(#chalk-rough);
+    .board-view-side .cricket-player-score {
+      font-size: clamp(1.75rem, 3.1vw, 2.75rem);
+    }
+    .board-view-side .cricket-rows {
+      grid-template-rows: repeat(7, minmax(36px, 1fr));
+    }
+    .board-view-side .cricket-spine-cell {
+      font-size: clamp(1.2rem, 2.1vw, 1.85rem);
+    }
+    .board-view-side .mark-svg {
+      width: clamp(28px, 3.4vw, 40px);
+      height: clamp(28px, 3.4vw, 40px);
+    }
+
+    /* Classic Big Score columns tuned for side-by-side Board View (X01, Count Up, etc.) */
+    .board-view-side .big-scores-grid {
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px 14px;
+    }
+    .board-view-side .big-score-col {
+      padding: 12px 8px;
+    }
+    .board-view-side .big-score-name {
+      font-size: clamp(1.3rem, 2.3vw, 2rem);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .board-view-side .big-score-num {
+      font-size: clamp(2.8rem, 6vw, 5.2rem);
+      margin: 6px 0;
     }
 
     /* --- TURN & EXTRACTION DOCK (ZERO OVERLAP ON PHONE OR TV!) --- */
@@ -964,11 +937,11 @@
        MOBILE PORTRAIT POLISH (< 640px — ZERO OVERLAPS!)
        ============================================================ */
     @media (max-width: 760px) {
-      .board-view-layout { grid-template-columns: 1fr; gap: 12px; }
-      .live-dartboard-svg { width: min(100%, 310px); }
+      .board-view-layout { grid-template-columns: 1fr; gap: 10px; }
+      .live-dartboard-svg { width: min(100%, 270px); }
       .board-view-side { padding-left: 0; border-left: none; border-top: 1px solid rgba(226, 221, 206, 0.18); padding-top: 10px; }
-      .bv-active-head { flex-direction: row; align-items: baseline; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 4px 12px; }
-      .bv-player-score { font-size: 3rem; }
+      .board-view-side .cricket-rows { grid-template-rows: repeat(7, minmax(32px, 1fr)); }
+      .board-view-side .mark-svg { width: 26px; height: 26px; }
     }
 
     @media (max-width: 640px) {
@@ -2308,50 +2281,73 @@
       const stage = document.getElementById('scoreboard-stage'), pls = match.players;
       const view = settings.viewMode;
 
-      // === VIEW 4: LIVE DARTBOARD VIEW ===
-      if (view === 'board') {
-        const cur = pls[match.currentPlayerIndex];
-        const flight = PLAYER_FLIGHTS[match.currentPlayerIndex % PLAYER_FLIGHTS.length];
-        const pill = playerContextPill(cur);
-        const lastDart = match.turnDarts[match.turnDarts.length - 1];
-        const lastCall = lastDart
-          ? `Last Dart: ${lastDart.shortLabel} (+${lastDart.points})`
-          : (pill || 'Tap board or throw dart');
+      function renderClassicScoringHTML(showFlightDots = false) {
+        if (def.layout !== 'cricket') {
+          return `<div class="big-scores-grid">${pls.map((p, i) => {
+            const act = i === match.currentPlayerIndex;
+            const pill = playerContextPill(p);
+            const dot = showFlightDots ? `<span class="flight-dot" style="background:${PLAYER_FLIGHTS[i % PLAYER_FLIGHTS.length].main};"></span>` : '';
+            return `<div class="big-score-col ${act?'active':'inactive'} ${p.eliminated?'eliminated':''}">
+              <div class="big-score-name">${dot}${esc(p.name)}</div>
+              ${chalkUnderline()}
+              <div class="big-score-num">${playerDisplayScore(p)}</div>
+              <div class="big-score-sub">${p.dartsThrown} darts · Best ${p.bestTurn}</div>
+              ${pill ? `<div class="big-score-pill">${esc(pill)}</div>` : ''}
+            </div>`;
+          }).join('')}</div>`;
+        }
 
-        const cricketMini = def.layout === 'cricket' ? `
-          <div class="bv-cricket-mini">
-            ${CRICKET_TARGETS.map((t, ri) => {
-              const dead = pls.every(pl => pl.marks[t] >= 3);
-              return `<div class="spot-target-item ${dead?'dead':''}">
-                <span class="spot-target-num">${t===25?'B':t}</span>
-                ${renderChalkMark(cur.marks[t], match.currentPlayerIndex*7 + ri)}
-              </div>`;
-            }).join('')}
+        const two = pls.length === 2;
+        const cols = two
+          ? 'minmax(0,1fr) clamp(62px,9vw,108px) minmax(0,1fr)'
+          : `clamp(58px,8.5vw,96px) repeat(${pls.length}, minmax(0,1fr))`;
+
+        const phead = (p, i) => {
+          const dot = showFlightDots ? `<span class="flight-dot" style="background:${PLAYER_FLIGHTS[i % PLAYER_FLIGHTS.length].main};"></span>` : '';
+          return `<div class="cricket-player-col ${i===match.currentPlayerIndex?'active':'inactive'}">
+            <div class="cricket-player-name">${dot}${esc(p.name)}</div>
+            ${chalkUnderline()}
+            <div class="cricket-player-score">${playerDisplayScore(p)}</div>
+          </div>`;
+        };
+
+        const hcells = two
+          ? `${phead(pls[0],0)}<div class="cricket-spine-head">Target</div>${phead(pls[1],1)}`
+          : `<div class="cricket-spine-head">Target</div>${pls.map((p,i)=>phead(p,i)).join('')}`;
+
+        const rows = CRICKET_TARGETS.map((t, ri) => {
+          const dead = pls.every(p=>p.marks[t]>=3), lbl = t===25?'BULL':String(t);
+          const strike = dead ? `<svg class="dead-strike-svg" viewBox="0 0 600 12" preserveAspectRatio="none"><path d="M 8 7 Q 300 3 592 7" stroke="#F0ECE0" stroke-width="3" fill="none" stroke-linecap="round" filter="url(#chalk-rough)"/></svg>` : '';
+          if (two) return `<div class="cricket-row ${dead?'dead':''}" style="grid-template-columns:${cols};">
+            <div class="cricket-mark-cell ${match.currentPlayerIndex===0?'':'inactive-col'}">${renderChalkMark(pls[0].marks[t], ri+1)}</div>
+            <div class="cricket-spine-cell">${lbl}</div>
+            <div class="cricket-mark-cell ${match.currentPlayerIndex===1?'':'inactive-col'}">${renderChalkMark(pls[1].marks[t], ri+11)}</div>${strike}</div>`;
+          return `<div class="cricket-row ${dead?'dead':''}" style="grid-template-columns:${cols};"><div class="cricket-spine-cell">${lbl}</div>${pls.map((p,i)=>`<div class="cricket-mark-cell ${match.currentPlayerIndex===i?'':'inactive-col'}">${renderChalkMark(p.marks[t], i*7+ri)}</div>`).join('')}${strike}</div>`;
+        }).join('');
+
+        return `<div class="cricket-board">
+          <div class="cricket-header-row" style="grid-template-columns:${cols};">
+            ${hcells}
+            <svg class="chalk-hline-svg" viewBox="0 0 1000 8" preserveAspectRatio="none"><path d="M 4 4 Q 500 2 996 5" stroke="rgba(226,221,206,0.48)" stroke-width="3" fill="none" filter="url(#chalk-rough)"/></svg>
           </div>
-        ` : '';
+          <div class="cricket-rows">${rows}</div>
+        </div>`;
+      }
+
+      // === VIEW 4: LIVE DARTBOARD VIEW + CLASSIC SCORING SIDE-BY-SIDE ===
+      if (view === 'board') {
+        const lastDart = match.turnDarts[match.turnDarts.length - 1];
+        const cur = pls[match.currentPlayerIndex];
+        const caption = lastDart
+          ? `${cur.name}: ${lastDart.shortLabel} (+${lastDart.points})`
+          : `${cur.name} · Tap board or throw dart`;
 
         stage.innerHTML = `<div class="board-view-layout">
-          <div class="board-view-canvas">${renderLiveDartboardSVG()}</div>
-          <div class="board-view-side">
-            <div class="bv-active-head">
-              <div>
-                <div class="bv-eyebrow"><span class="flight-dot" style="background:${flight.main};"></span>Now Throwing</div>
-                <div class="bv-player-name">${esc(cur.name)}</div>
-              </div>
-              <div class="bv-player-score">${playerDisplayScore(cur)}</div>
-            </div>
-            <div class="bv-last-call">${esc(lastCall)}</div>
-            ${cricketMini}
-            <div class="bv-roster">
-              ${pls.map((p, i) => {
-                const fl = PLAYER_FLIGHTS[i % PLAYER_FLIGHTS.length];
-                return `<div class="bv-roster-row ${i===match.currentPlayerIndex?'active':''}">
-                  <span class="bv-roster-left"><span class="flight-dot" style="background:${fl.main};"></span>${esc(p.name)}</span>
-                  <span class="bv-roster-score">${playerDisplayScore(p)}</span>
-                </div>`;
-              }).join('')}
-            </div>
+          <div class="board-view-canvas">
+            ${renderLiveDartboardSVG()}
+            <div class="bv-board-caption">${esc(caption)}</div>
           </div>
+          <div class="board-view-side">${renderClassicScoringHTML(true)}</div>
         </div>`;
 
         const liveSvg = document.getElementById('live-dartboard-svg');
