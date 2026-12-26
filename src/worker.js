@@ -10,6 +10,7 @@
  */
 
 const LIVE_QUEUE_KEY = 'live_events_v1';
+const LIVE_STATE_KEY = 'live_state_v1';
 const RECORDS_KEY = 'all_time_records_v1';
 
 export default {
@@ -25,7 +26,7 @@ export default {
       return new Response(null, { headers: cors });
     }
 
-    // 1. ESP32 -> Worker: push a live dart hit or physical button press
+    // 1. ESP32 or Phone Remote -> Worker: push a live dart hit or remote command
     if (url.pathname === '/api/hit' && request.method === 'POST') {
       try {
         const body = await request.json();
@@ -34,24 +35,42 @@ export default {
         const event = {
           seq: queue.seq,
           ts: Date.now(),
+          clientId: typeof body.clientId === 'string' ? body.clientId : undefined,
           value: typeof body.value === 'number' ? body.value : undefined,
           mult: typeof body.mult === 'number' ? body.mult : undefined,
-          action: body.action || undefined,
+          action: typeof body.action === 'string' ? body.action : undefined,
+          payload: body.payload !== undefined ? body.payload : undefined,
         };
-        queue.events = [...queue.events.slice(-24), event];
-        await env.DARTS_KV?.put(LIVE_QUEUE_KEY, JSON.stringify(queue), { expirationTtl: 3600 });
+        queue.events = [...queue.events.slice(-39), event];
+        await env.DARTS_KV?.put(LIVE_QUEUE_KEY, JSON.stringify(queue), { expirationTtl: 7200 });
         return jsonResponse({ ok: true, seq: queue.seq }, 200, cors);
       } catch (err) {
         return jsonResponse({ ok: false, error: String(err) }, 400, cors);
       }
     }
 
-    // 2. TV Scoreboard -> Worker: poll latest live ESP32 hits
+    // 2. TV & Phone clients -> Worker: poll latest live ESP32 + Remote events
     if (url.pathname === '/api/poll' && request.method === 'GET') {
       const since = Number(url.searchParams.get('since') || '0');
       const queue = (await env.DARTS_KV?.get(LIVE_QUEUE_KEY, 'json')) || { seq: 0, events: [] };
       const fresh = queue.events.filter((e) => e.seq > since);
       return jsonResponse({ seq: queue.seq, events: fresh }, 200, cors);
+    }
+
+    // 2b. Shared Match Snapshot so newly opened Phone Remote or refreshed TV starts in sync
+    if (url.pathname === '/api/state' && request.method === 'GET') {
+      const state = (await env.DARTS_KV?.get(LIVE_STATE_KEY, 'json')) || null;
+      return jsonResponse({ ok: true, state }, 200, cors);
+    }
+
+    if (url.pathname === '/api/state' && request.method === 'POST') {
+      try {
+        const state = await request.json();
+        await env.DARTS_KV?.put(LIVE_STATE_KEY, JSON.stringify({ ...state, updatedAt: Date.now() }), { expirationTtl: 43200 });
+        return jsonResponse({ ok: true }, 200, cors);
+      } catch (err) {
+        return jsonResponse({ ok: false, error: String(err) }, 400, cors);
+      }
     }
 
     // 3. Persistent All-Time Records in Cloudflare KV

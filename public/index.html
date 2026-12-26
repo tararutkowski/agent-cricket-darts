@@ -1279,6 +1279,172 @@
     .ba-cup-svg { width: 84px; height: 84px; animation: hopBeat 0.6s ease-in-out infinite; }
     .ba-marquee { position: absolute; bottom: 8px; font-family: var(--font-mono); font-size: 0.76rem; font-weight: 700; letter-spacing: 0.16em; color: var(--chalk-yellow); }
     .stinger-hint { margin-top: 10px; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.56; }
+
+    /* ============================================================
+       DEDICATED PHONE REMOTE MODE (?remote=1 or Menu -> Phone Remote)
+       ============================================================ */
+    body.remote-mode .tv-viewport,
+    body.remote-mode .turn-ready-banner,
+    body.remote-mode .turn-timer-overlay,
+    body.remote-mode .stinger-overlay { display: none !important; }
+
+    .phone-remote-shell {
+      display: none;
+      min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 12px 14px 20px;
+      flex-direction: column;
+      gap: 11px;
+      background-color: #161A19;
+      background-image: var(--slate-image);
+      background-size: cover;
+      color: var(--chalk-white);
+    }
+    body.remote-mode .phone-remote-shell { display: flex; }
+
+    .rm-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(226, 221, 206, 0.2);
+    }
+    .rm-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-score);
+      font-size: 0.94rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--chalk-yellow);
+    }
+    .rm-live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #67C77C;
+      box-shadow: 0 0 8px rgba(103, 199, 124, 0.75);
+    }
+    .rm-turn-card {
+      background: rgba(12, 15, 14, 0.52);
+      border: 1.5px solid rgba(229, 201, 114, 0.36);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .rm-turn-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .rm-turn-who {
+      font-family: var(--font-score);
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--chalk-yellow);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .rm-turn-score {
+      font-family: var(--font-score);
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--chalk-white);
+      font-variant-numeric: tabular-nums;
+    }
+    .rm-turn-need {
+      font-size: 0.8rem;
+      color: var(--chalk-soft);
+      letter-spacing: 0.03em;
+    }
+    .rm-board-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .rm-board-wrap .live-dartboard-svg {
+      width: min(100%, 340px);
+    }
+    .rm-feedback {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--chalk-yellow);
+      min-height: 1.15em;
+      text-align: center;
+    }
+    .rm-primary-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.45fr;
+      gap: 8px;
+    }
+    .rm-primary-actions .ui-btn {
+      padding: 12px 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border-radius: 9px;
+    }
+    .rm-shield-banner {
+      background: rgba(229, 201, 114, 0.14);
+      border: 1.5px solid var(--chalk-yellow);
+      border-radius: 9px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .rm-section-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--chalk-muted);
+      margin-bottom: 5px;
+    }
+    .rm-view-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+    .rm-view-btn {
+      appearance: none;
+      border: 1px solid var(--chalk-rule);
+      background: rgba(14, 17, 16, 0.56);
+      color: var(--chalk-soft);
+      font-family: var(--font-ui);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 8px 4px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .rm-view-btn.active {
+      background: var(--chalk-white);
+      color: #161A19;
+      border-color: var(--chalk-white);
+    }
+    .rm-tool-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .rm-tool-row .ui-btn {
+      padding: 9px 6px;
+      font-size: 0.78rem;
+    }
   </style>
 </head>
 <body>
@@ -1299,6 +1465,9 @@
   </svg>
 
   <div class="ambient-aura" aria-hidden="true"></div>
+
+  <!-- DEDICATED PHONE REMOTE CONTROLLER (?remote=1 or Menu -> Phone Remote) -->
+  <div id="phone-remote-shell" class="phone-remote-shell" aria-label="Phone Remote Controller"></div>
 
   <div class="tv-viewport">
     <div class="board-frame">
@@ -1384,6 +1553,8 @@
           <div id="esp32-sync-status" style="font-size:0.74rem;color:var(--chalk-muted);">Pub Chalkboard · 20 WMG08580 Games</div>
         </div>
       </div>
+
+      <button id="menu-remote-mode" class="ui-btn ui-btn-accent" style="width:100%;font-weight:700;">Switch to Phone Remote Mode</button>
 
       <div>
         <div class="drawer-section-label">Scoreboard View (Rotate: V)</div>
@@ -1771,6 +1942,7 @@
         return this.ctx;
       }
       tone(f, dur=0.1, type='sine', vol=0.11, delay=0) {
+        if (isRemoteMode) return;
         const ctx = this.ensure(); if (!ctx) return;
         const t = ctx.currentTime + delay, o = ctx.createOscillator(), g = ctx.createGain();
         o.type = type; o.frequency.setValueAtTime(f, t);
@@ -1925,12 +2097,48 @@
     }
 
     const isHostedHttp = () => /^https?:$/i.test(window.location.protocol);
+    const MY_CLIENT_ID = 'c_' + Math.random().toString(36).slice(2, 10);
+    let isApplyingRemote = false;
+    let isRemoteMode = new URLSearchParams(window.location.search).get('remote') === '1';
+    let lastRemoteFeedback = 'Tap any ring to throw onto TV';
+    let stateSaveTimer = null;
+    const shouldPlaySound = () => settings.soundEnabled && !isRemoteMode;
+
+    function broadcastAction(body) {
+      if (!isHostedHttp() || isApplyingRemote) return;
+      fetch('/api/hit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...body, clientId: MY_CLIENT_ID })
+      }).catch(() => {});
+      scheduleStateSave();
+    }
+
+    function scheduleStateSave() {
+      if (!isHostedHttp() || isApplyingRemote) return;
+      clearTimeout(stateSaveTimer);
+      stateSaveTimer = setTimeout(() => {
+        const snap = {
+          match: cloneSnap(match),
+          roster,
+          activePlayerIds,
+          viewMode: settings.viewMode,
+          turnMode: settings.turnMode,
+          pullSeconds: settings.pullSeconds
+        };
+        fetch('/api/state', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(snap)
+        }).catch(() => {});
+      }, 240);
+    }
 
     function flashAlexaEdge() {
       document.body.classList.remove('alexa-flashing'); void document.body.offsetWidth;
       document.body.classList.add('alexa-flashing');
       setTimeout(() => document.body.classList.remove('alexa-flashing'), 2400);
-      if (settings.alexaEnabled && settings.alexaWebhooks.bullseye) {
+      if (!isRemoteMode && settings.alexaEnabled && settings.alexaWebhooks.bullseye) {
         if (isHostedHttp()) {
           fetch('/api/alexa-trigger', {
             method: 'POST',
@@ -1945,6 +2153,9 @@
 
     function handleDart(value, mult) {
       if (match.phase === 'finished') return;
+      broadcastAction({ value, mult });
+      const dLabel = makeDart(value, mult);
+      lastRemoteFeedback = isRemoteMode ? `Sent ${dLabel.shortLabel} (+${dLabel.points}) to TV` : `${dLabel.shortLabel} (+${dLabel.points})`;
       hideTurnReadyBanner();
       if (stingerActive && match.phase === 'playing') hideStinger();
 
@@ -1961,6 +2172,7 @@
         if (bmsg) bmsg.textContent = 'Board bump absorbed · Shield active (+3s)';
         const n = document.getElementById('shield-note');
         if (n) n.textContent = 'Bump absorbed · Shield extended';
+        if (isRemoteMode) renderPhoneRemote();
         return;
       }
 
@@ -2270,21 +2482,24 @@
         </div>
       `;
 
-      document.getElementById('timer-ring-click').onclick = nextTurn;
-      document.getElementById('timer-btn-ready').onclick = nextTurn;
+      document.getElementById('timer-ring-click').onclick = () => nextTurn(false);
+      document.getElementById('timer-btn-ready').onclick = () => nextTurn(false);
       document.getElementById('timer-btn-undo').onclick = undo;
       const plusBtn = document.getElementById('timer-btn-plus10');
-      if (plusBtn) {
-        plusBtn.onclick = () => {
-          shieldDurationMs += 10000;
-          shieldEndTime += 10000;
-          shieldMaxEndTime += 10000;
-          const bmsg = document.getElementById('timer-bump-msg');
-          if (bmsg) bmsg.textContent = 'Added +10 seconds';
-          updateShieldVisuals();
-        };
-      }
+      if (plusBtn) plusBtn.onclick = () => addExtraPullSeconds(10000);
       ov.classList.add('active');
+      updateShieldVisuals();
+    }
+
+    function addExtraPullSeconds(ms = 10000) {
+      if (match.phase !== 'pull_darts') return;
+      broadcastAction({ action: 'add_time', payload: { ms } });
+      shieldDurationMs += ms;
+      shieldEndTime += ms;
+      shieldMaxEndTime += ms;
+      const bmsg = document.getElementById('timer-bump-msg');
+      if (bmsg) bmsg.textContent = `Added +${Math.round(ms / 1000)} seconds`;
+      lastRemoteFeedback = `Added +${Math.round(ms / 1000)}s to TV timer`;
       updateShieldVisuals();
     }
 
@@ -2302,6 +2517,9 @@
       const sc = document.getElementById('shield-sec');
       if (sw) sw.style.width = `${frac * 100}%`;
       if (sc) sc.textContent = isManual ? 'Hold' : `${Math.ceil(rem / 1000)}s`;
+
+      const rmSec = document.getElementById('rm-shield-sec');
+      if (rmSec) rmSec.textContent = isManual ? 'HOLD' : `${Math.ceil(rem / 1000)}s`;
     }
 
     function startShield() {
@@ -2310,10 +2528,11 @@
       document.body.classList.add('state-pull-darts');
       shieldAbsorbed = 0;
 
-      if (settings.turnMode === 'instant') { setTimeout(nextTurn, 220); return; }
+      if (settings.turnMode === 'instant') { setTimeout(() => nextTurn(true), 220); return; }
       if (settings.turnMode === 'manual') {
         shieldDurationMs = 0; shieldEndTime = 0;
         renderBigTimerCard();
+        if (isRemoteMode) renderPhoneRemote();
         return;
       }
 
@@ -2325,16 +2544,19 @@
       shieldMaxEndTime = now + shieldDurationMs + 20000;
 
       renderBigTimerCard();
+      if (isRemoteMode) renderPhoneRemote();
 
       shieldTimer = setInterval(() => {
         const rem = Math.max(0, shieldEndTime - Date.now());
         updateShieldVisuals();
-        if (rem <= 0) { clearShield(); nextTurn(); }
+        if (rem <= 0) { clearShield(); nextTurn(true); }
       }, 60);
     }
 
-    function nextTurn() {
+    function nextTurn(fromAutoTimer = false) {
       if (match.phase === 'finished') return;
+      const isAuto = fromAutoTimer === true;
+      if (!isAuto) broadcastAction({ action: 'next' });
       clearShield();
       match.history = [...match.history.slice(-25), cloneSnap(match)];
       if (match.phase === 'playing') match.players[match.currentPlayerIndex].roundsPlayed += 1;
@@ -2354,23 +2576,28 @@
       }
       match.currentPlayerIndex = nxt; match.turnDarts = []; match.turnStartScore = match.players[nxt].score;
       match.phase = 'playing';
-      if (settings.soundEnabled) sfx.turn();
+      lastRemoteFeedback = `${match.players[nxt].name}'s turn`;
+      if (shouldPlaySound()) sfx.turn();
       renderAll();
       showTurnReadyBanner();
     }
 
     function undo() {
+      if (!match.history.length && match.phase !== 'pull_darts') return;
+      broadcastAction({ action: 'undo' });
       clearShield();
       hideTurnReadyBanner();
       if (!match.history.length) return;
       match = { ...match.history[match.history.length - 1], history: match.history.slice(0, -1) };
+      lastRemoteFeedback = 'Undid last action on TV';
       renderAll();
     }
 
     // --- VIEW ROTATION (Classic -> Big Scores -> Turn Focus -> Board View) ---
-    function setViewMode(mode) {
-      settings.viewMode = VIEW_ORDER.includes(mode) ? mode : 'classic';
+    function setViewMode(mode, broadcast = true) {
+      settings.viewMode = VIEW_ORDER.includes(mode) ? mode : 'board';
       persist();
+      if (broadcast) broadcastAction({ action: 'set_view', payload: { mode: settings.viewMode } });
       document.getElementById('view-label-text').textContent = VIEW_LABELS[settings.viewMode];
       document.getElementById('seg-view-classic').classList.toggle('active', settings.viewMode==='classic');
       document.getElementById('seg-view-big').classList.toggle('active', settings.viewMode==='big');
@@ -2381,7 +2608,20 @@
 
     function rotateViewMode() {
       const idx = VIEW_ORDER.indexOf(settings.viewMode);
-      setViewMode(VIEW_ORDER[(idx + 1) % VIEW_ORDER.length]);
+      setViewMode(VIEW_ORDER[(idx + 1) % VIEW_ORDER.length], true);
+    }
+
+    function setRemoteMode(on) {
+      isRemoteMode = !!on;
+      document.body.classList.toggle('remote-mode', isRemoteMode);
+      try {
+        const u = new URL(window.location.href);
+        if (isRemoteMode) u.searchParams.set('remote', '1');
+        else u.searchParams.delete('remote');
+        window.history.replaceState({}, '', u.toString());
+      } catch {}
+      closeDrawers();
+      renderAll();
     }
 
     // --- RENDERING ---
@@ -2437,7 +2677,7 @@
       return { nums, reqMult };
     }
 
-    function renderLiveDartboardSVG() {
+    function renderLiveDartboardSVG(svgId = 'live-dartboard-svg') {
       const cx = 210, cy = 210;
       const def = getGameDef(match.gameId);
       const cur = match.players[match.currentPlayerIndex];
@@ -2549,7 +2789,7 @@
         </g>`);
       });
 
-      return `<svg id="live-dartboard-svg" class="live-dartboard-svg" viewBox="0 0 420 420" aria-label="Interactive Dartboard">${parts.join('')}</svg>`;
+      return `<svg id="${svgId}" class="live-dartboard-svg" viewBox="0 0 420 420" aria-label="Interactive Dartboard">${parts.join('')}</svg>`;
     }
 
     function renderAll() {
@@ -2745,7 +2985,8 @@
           <div class="shield-left"><span class="shield-title">Pull Darts · Shielded</span><span id="shield-note" class="shield-note">${shieldAbsorbed>0?'Bump absorbed · Shield extended':'Tap bar or Space to skip'}</span></div>
           <div class="shield-right"><span class="shield-next">Next: ${esc(nxt.name)}</span><span id="shield-sec" class="game-card-code" style="font-size:0.86rem;font-weight:700;color:var(--chalk-white);">${sec}</span></div>
         </div>`;
-        document.getElementById('dock-shield').onclick = nextTurn;
+        document.getElementById('dock-shield').onclick = () => nextTurn(false);
+        if (isRemoteMode) renderPhoneRemote();
         return;
       }
       const dnum = Math.min(3, match.turnDarts.length + 1);
@@ -2759,8 +3000,118 @@
         }).join('')}</div>
       </div>`;
       dock.querySelectorAll('[data-u]').forEach(el => (el.onclick = undo));
-      if (match.phase === 'playing' && match.turnDarts.length === 0) showTurnReadyBanner();
+      if (!isRemoteMode && match.phase === 'playing' && match.turnDarts.length === 0) showTurnReadyBanner();
       else hideTurnReadyBanner();
+      if (isRemoteMode) renderPhoneRemote();
+    }
+
+    function renderPhoneRemote() {
+      const shell = document.getElementById('phone-remote-shell');
+      if (!shell) return;
+      const def = getGameDef(match.gameId);
+      const cur = match.players[match.currentPlayerIndex];
+      const nxt = match.players[(match.currentPlayerIndex + 1) % match.players.length];
+      const flight = PLAYER_FLIGHTS[match.currentPlayerIndex % PLAYER_FLIGHTS.length];
+      const poss = cur.name.endsWith('s') || cur.name.endsWith('S') ? `${cur.name}'` : `${cur.name}'s`;
+      const dnum = Math.min(3, match.turnDarts.length + 1);
+      const needLine = getPlayerNeedSummary(match, match.currentPlayerIndex);
+      const isPull = match.phase === 'pull_darts';
+      const isManual = settings.turnMode === 'manual';
+      const rem = Math.max(0, shieldEndTime - Date.now());
+      const secText = isManual ? 'HOLD' : `${Math.ceil(rem / 1000)}s`;
+
+      shell.innerHTML = `
+        <div class="rm-topbar">
+          <div class="rm-badge"><span class="rm-live-dot"></span>Phone Remote · ${esc(def.name)}</div>
+          <button id="rm-exit-btn" class="ui-btn" style="padding:5px 10px;font-size:0.74rem;">TV View</button>
+        </div>
+
+        <div class="rm-turn-card">
+          <div class="rm-turn-row">
+            <span class="rm-turn-who"><span class="flight-dot" style="background:${flight.main};width:11px;height:11px;"></span>${esc(poss)} Turn</span>
+            <span class="rm-turn-score">${playerDisplayScore(cur)}</span>
+          </div>
+          <div class="rm-turn-row">
+            <span class="rm-turn-need">${esc(needLine)}</span>
+            <span style="font-family:var(--font-mono);font-size:0.74rem;color:var(--chalk-muted);">${isPull ? 'Pull Darts' : `Dart ${dnum}/3`}</span>
+          </div>
+        </div>
+
+        ${isPull ? `
+          <div class="rm-shield-banner">
+            <div>
+              <div style="font-weight:700;font-size:0.86rem;color:var(--chalk-yellow);">Pull Darts · Next: ${esc(nxt.name)}</div>
+              <div style="font-size:0.74rem;color:var(--chalk-soft);">TV Timer: <strong id="rm-shield-sec">${secText}</strong></div>
+            </div>
+            <div style="display:flex;gap:6px;">
+              ${!isManual ? '<button id="rm-plus10" class="ui-btn" style="padding:7px 9px;font-size:0.76rem;">+10s</button>' : ''}
+              <button id="rm-ready" class="ui-btn ui-btn-accent" style="padding:7px 11px;font-size:0.78rem;">Ready</button>
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="rm-board-wrap">
+          ${renderLiveDartboardSVG('remote-dartboard-svg')}
+          <div class="rm-feedback">${esc(lastRemoteFeedback)}</div>
+        </div>
+
+        <div class="rm-primary-actions">
+          <button id="rm-undo" class="ui-btn">Undo</button>
+          <button id="rm-miss" class="ui-btn">Miss</button>
+          <button id="rm-next" class="ui-btn ui-btn-accent">${isPull ? `Ready · ${esc(nxt.name)}` : 'Next Turn'}</button>
+        </div>
+
+        <div>
+          <div class="rm-section-label">TV Screen View</div>
+          <div class="rm-view-row">
+            <button class="rm-view-btn ${settings.viewMode==='board'?'active':''}" data-rm-view="board">Board</button>
+            <button class="rm-view-btn ${settings.viewMode==='classic'?'active':''}" data-rm-view="classic">Classic</button>
+            <button class="rm-view-btn ${settings.viewMode==='big'?'active':''}" data-rm-view="big">Big</button>
+            <button class="rm-view-btn ${settings.viewMode==='spotlight'?'active':''}" data-rm-view="spotlight">Focus</button>
+          </div>
+        </div>
+
+        <div class="rm-tool-row">
+          <button id="rm-games" class="ui-btn">Switch Game</button>
+          <button id="rm-players" class="ui-btn">Players</button>
+          <button id="rm-restart" class="ui-btn">Restart</button>
+        </div>
+      `;
+
+      document.getElementById('rm-exit-btn').onclick = () => setRemoteMode(false);
+      document.getElementById('rm-undo').onclick = undo;
+      document.getElementById('rm-miss').onclick = () => handleDart(0, 0);
+      document.getElementById('rm-next').onclick = () => nextTurn(false);
+      const rmReady = document.getElementById('rm-ready');
+      if (rmReady) rmReady.onclick = () => nextTurn(false);
+      const rmPlus = document.getElementById('rm-plus10');
+      if (rmPlus) rmPlus.onclick = () => addExtraPullSeconds(10000);
+
+      document.getElementById('rm-games').onclick = openGames;
+      document.getElementById('rm-players').onclick = () => { renderPlayersList(); openModal('modal-players'); };
+      document.getElementById('rm-restart').onclick = () => {
+        broadcastAction({ action: 'restart' });
+        clearShield(); hideTurnReadyBanner();
+        match = createMatch(match.gameId, match.variantId);
+        lastRemoteFeedback = 'Restarted match on TV';
+        renderAll();
+      };
+
+      shell.querySelectorAll('[data-rm-view]').forEach(btn => {
+        btn.onclick = () => {
+          setViewMode(btn.dataset.rmView, true);
+          lastRemoteFeedback = `TV switched to ${VIEW_LABELS[btn.dataset.rmView]}`;
+          renderPhoneRemote();
+        };
+      });
+
+      const rSvg = document.getElementById('remote-dartboard-svg');
+      if (rSvg) {
+        rSvg.onclick = (e) => {
+          const seg = e.target.closest('.live-seg');
+          if (seg) handleDart(+seg.dataset.val, +seg.dataset.mult);
+        };
+      }
     }
 
     function buildBoard() {
@@ -2794,6 +3145,8 @@
     const closeModals = () => document.querySelectorAll('.modal-backdrop').forEach(m=>m.classList.remove('open'));
     const openModal = (id) => { closeDrawers(); closeModals(); document.getElementById(id).classList.add('open'); };
 
+    let syncTimerUI = () => {};
+
     function openGames() {
       const cats = [...new Set(GAME_CATALOG.map(g=>g.category))], b = document.getElementById('modal-games-body');
       b.innerHTML = cats.map(c=>`<div class="game-cat-heading">${esc(c)}</div><div class="game-grid">${
@@ -2803,8 +3156,15 @@
           <div class="variant-row">${g.variants.map(v=>`<button class="variant-btn" data-g="${g.id}" data-v="${v.id}">${esc(v.label)}</button>`).join('')}</div>
         </div>`).join('')
       }</div>`).join('');
-      b.querySelectorAll('.variant-btn').forEach(el=>el.onclick=(e)=>{ e.stopPropagation(); clearShield(); hideTurnReadyBanner(); match=createMatch(el.dataset.g,el.dataset.v); closeModals(); renderAll(); });
-      b.querySelectorAll('.game-card').forEach(el=>el.onclick=()=>{ clearShield(); hideTurnReadyBanner(); match=createMatch(el.dataset.g,el.dataset.v); closeModals(); renderAll(); });
+      const startPickedGame = (gameId, variantId) => {
+        broadcastAction({ action: 'new_game', payload: { gameId, variantId } });
+        clearShield(); hideTurnReadyBanner();
+        match = createMatch(gameId, variantId);
+        lastRemoteFeedback = `Switched TV to ${getGameDef(gameId).name}`;
+        closeModals(); renderAll();
+      };
+      b.querySelectorAll('.variant-btn').forEach(el=>el.onclick=(e)=>{ e.stopPropagation(); startPickedGame(el.dataset.g, el.dataset.v); });
+      b.querySelectorAll('.game-card').forEach(el=>el.onclick=()=> startPickedGame(el.dataset.g, el.dataset.v));
       openModal('modal-games');
     }
 
@@ -2840,6 +3200,7 @@
         const mp = match.players.find(x => x.id === id);
         if (mp) mp.pullSeconds = clamped;
         persist();
+        broadcastAction({ action: 'set_players', payload: { roster, activePlayerIds, restart: false } });
         return clamped;
       };
       el.querySelectorAll('.p-sec-step').forEach(btn => btn.onclick = () => {
@@ -2873,7 +3234,11 @@
         <div style="text-align:center;padding:6px 0 16px;"><div class="drawer-section-label">Winner</div><h3 style="margin:4px 0;font-family:var(--font-hand);font-size:2.1rem;">${esc(w.name)}</h3><div style="font-size:0.88rem;color:var(--chalk-muted);">${esc(def.name)} · ${esc(match.winReason)}</div></div>
         ${info.top3.map((r,i)=>`<div class="list-row ${i===0?'rank-1':''}"><div style="display:flex;align-items:center;gap:10px;"><span class="rank-num">0${i+1}</span><strong>${esc(r.playerName)}</strong></div><strong>${esc(r.metricDisplay)}</strong></div>`).join('')}
         <div style="display:flex;justify-content:center;gap:10px;margin-top:18px;"><button id="v-rematch" class="ui-btn ui-btn-solid">Rematch</button><button id="v-games" class="ui-btn">Switch Game</button></div>`;
-      document.getElementById('v-rematch').onclick = ()=>{ match=createMatch(match.gameId,match.variantId); closeModals(); renderAll(); };
+      document.getElementById('v-rematch').onclick = ()=>{
+        broadcastAction({ action: 'restart' });
+        match = createMatch(match.gameId, match.variantId);
+        closeModals(); renderAll();
+      };
       document.getElementById('v-games').onclick = openGames;
       openModal('modal-victory');
     }
@@ -2884,8 +3249,9 @@
       if (slateUrl) document.documentElement.style.setProperty('--slate-image', `url('${slateUrl}')`);
       document.getElementById('drawer-brand-art').innerHTML = agentCricketEmblemSVG();
 
+      if (isRemoteMode) document.body.classList.add('remote-mode');
       buildBoard();
-      setViewMode(settings.viewMode);
+      setViewMode(settings.viewMode, false);
 
       const wake = () => { document.body.classList.remove('idle-chrome'); clearTimeout(idleTimer); idleTimer = setTimeout(()=>document.body.classList.add('idle-chrome'), 5000); };
       ['mousemove','pointerdown','keydown'].forEach(ev => window.addEventListener(ev, wake, { passive:true }));
@@ -2898,15 +3264,16 @@
         const pad = document.getElementById('throw-pad-drawer');
         if (pad.classList.contains('open')) closeDrawers(); else openDrawer('throw-pad-drawer', false);
       };
+      document.getElementById('menu-remote-mode').onclick = () => setRemoteMode(true);
       document.getElementById('drawer-scrim').onclick = closeDrawers;
       document.querySelectorAll('[data-close-drawers]').forEach(b=>b.onclick=closeDrawers);
       document.querySelectorAll('[data-close-modals]').forEach(b=>b.onclick=closeModals);
       document.querySelectorAll('.modal-backdrop').forEach(bg=>bg.onclick=(e)=>{ if (e.target===bg) closeModals(); });
 
-      document.getElementById('seg-view-classic').onclick = () => setViewMode('classic');
-      document.getElementById('seg-view-big').onclick = () => setViewMode('big');
-      document.getElementById('seg-view-spotlight').onclick = () => setViewMode('spotlight');
-      document.getElementById('seg-view-board').onclick = () => setViewMode('board');
+      document.getElementById('seg-view-classic').onclick = () => setViewMode('classic', true);
+      document.getElementById('seg-view-big').onclick = () => setViewMode('big', true);
+      document.getElementById('seg-view-spotlight').onclick = () => setViewMode('spotlight', true);
+      document.getElementById('seg-view-board').onclick = () => setViewMode('board', true);
 
       document.getElementById('menu-games').onclick = openGames;
       document.getElementById('menu-players').onclick = () => { renderPlayersList(); openModal('modal-players'); };
@@ -2924,8 +3291,13 @@
       };
       document.getElementById('menu-undo').onclick = undo;
       document.getElementById('menu-miss').onclick = () => handleDart(0,0);
-      document.getElementById('menu-next').onclick = nextTurn;
-      document.getElementById('menu-restart').onclick = () => { clearShield(); match = createMatch(match.gameId, match.variantId); closeDrawers(); renderAll(); };
+      document.getElementById('menu-next').onclick = () => nextTurn(false);
+      document.getElementById('menu-restart').onclick = () => {
+        broadcastAction({ action: 'restart' });
+        clearShield(); hideTurnReadyBanner();
+        match = createMatch(match.gameId, match.variantId);
+        closeDrawers(); renderAll();
+      };
       const snd = document.getElementById('menu-sound');
       snd.textContent = settings.soundEnabled ? 'Sound: On' : 'Sound: Off';
       snd.onclick = () => { settings.soundEnabled = !settings.soundEnabled; persist(); snd.textContent = settings.soundEnabled ? 'Sound: On' : 'Sound: Off'; };
@@ -2934,7 +3306,7 @@
       const customBox = document.getElementById('timer-custom-box');
       const presetBtns = document.querySelectorAll('.timer-preset-btn');
 
-      const syncTimerUI = () => {
+      syncTimerUI = () => {
         ms.value = settings.turnMode;
         secInp.value = settings.pullSeconds;
         customBox.style.display = settings.turnMode === 'timed' ? 'flex' : 'none';
@@ -2943,15 +3315,19 @@
       const setDefaultPullSec = (val) => {
         const prev = settings.pullSeconds;
         settings.pullSeconds = clampSeconds(val);
-        // Keep players who were on the previous default synced unless customized
         roster.forEach(p => { if (p.pullSeconds == null || p.pullSeconds === prev) p.pullSeconds = settings.pullSeconds; });
         match.players.forEach(p => { if (p.pullSeconds == null || p.pullSeconds === prev) p.pullSeconds = settings.pullSeconds; });
         persist();
         syncTimerUI();
+        broadcastAction({ action: 'set_timer', payload: { turnMode: settings.turnMode, pullSeconds: settings.pullSeconds } });
       };
       syncTimerUI();
 
-      ms.onchange = () => { settings.turnMode = ms.value; persist(); syncTimerUI(); };
+      ms.onchange = () => {
+        settings.turnMode = ms.value;
+        persist(); syncTimerUI();
+        broadcastAction({ action: 'set_timer', payload: { turnMode: settings.turnMode, pullSeconds: settings.pullSeconds } });
+      };
       document.getElementById('btn-timer-minus').onclick = () => setDefaultPullSec(settings.pullSeconds - 5);
       document.getElementById('btn-timer-plus').onclick = () => setDefaultPullSec(settings.pullSeconds + 5);
       secInp.onchange = () => setDefaultPullSec(secInp.value);
@@ -2959,21 +3335,27 @@
 
       document.getElementById('pad-undo').onclick = undo;
       document.getElementById('pad-miss').onclick = () => handleDart(0,0);
-      document.getElementById('pad-next').onclick = nextTurn;
+      document.getElementById('pad-next').onclick = () => nextTurn(false);
       document.getElementById('pad-shield-overlay').onclick = () => handleDart(20,1);
       document.getElementById('fx-bull').onclick = () => handleDart(25,2);
       document.getElementById('fx-t20').onclick = () => handleDart(20,3);
-      document.getElementById('fx-disco').onclick = () => { if (settings.soundEnabled) sfx.fanfare(); flashAlexaEdge(); showStinger({type:'hat_trick',player:match.players[match.currentPlayerIndex].name,label:'TRIPLE AGENT'}); };
-      document.getElementById('fx-rocket').onclick = () => { if (settings.soundEnabled) sfx.fanfare(); showStinger({type:'ton_100',player:match.players[match.currentPlayerIndex].name,score:140}); };
-      document.getElementById('fx-rain').onclick = () => { if (settings.soundEnabled) sfx.sad(); showStinger({type:'triple_miss',player:match.players[match.currentPlayerIndex].name}); };
-      document.getElementById('fx-top3').onclick = () => { if (settings.soundEnabled) sfx.fanfare(); flashAlexaEdge(); showStinger({type:'top3',rank:1,player:match.players[match.currentPlayerIndex].name}); };
+      document.getElementById('fx-disco').onclick = () => { if (shouldPlaySound()) sfx.fanfare(); flashAlexaEdge(); showStinger({type:'hat_trick',player:match.players[match.currentPlayerIndex].name,label:'TRIPLE AGENT'}); };
+      document.getElementById('fx-rocket').onclick = () => { if (shouldPlaySound()) sfx.fanfare(); showStinger({type:'ton_100',player:match.players[match.currentPlayerIndex].name,score:140}); };
+      document.getElementById('fx-rain').onclick = () => { if (shouldPlaySound()) sfx.sad(); showStinger({type:'triple_miss',player:match.players[match.currentPlayerIndex].name}); };
+      document.getElementById('fx-top3').onclick = () => { if (shouldPlaySound()) sfx.fanfare(); flashAlexaEdge(); showStinger({type:'top3',rank:1,player:match.players[match.currentPlayerIndex].name}); };
 
       document.getElementById('btn-add-player').onclick = () => {
         const inp = document.getElementById('inp-new-player'), nm = inp.value.trim(); if (!nm) return;
         const p = { id:'p_'+Date.now(), name:nm, pullSeconds:settings.pullSeconds };
         roster.push(p); activePlayerIds.push(p.id); persist(); inp.value = ''; renderPlayersList();
       };
-      document.getElementById('btn-apply-players').onclick = () => { clearShield(); match = createMatch(match.gameId, match.variantId); closeModals(); renderAll(); };
+      document.getElementById('btn-apply-players').onclick = () => {
+        broadcastAction({ action: 'set_players', payload: { roster, activePlayerIds, restart: true } });
+        clearShield(); hideTurnReadyBanner();
+        match = createMatch(match.gameId, match.variantId);
+        lastRemoteFeedback = 'Updated players on TV';
+        closeModals(); renderAll();
+      };
       document.getElementById('btn-save-alexa').onclick = () => {
         settings.animationsEnabled = document.getElementById('chk-anim-enabled').checked;
         settings.alexaEnabled = document.getElementById('chk-alexa-enabled').checked;
@@ -2992,7 +3374,7 @@
 
       window.addEventListener('keydown', (e) => {
         if (e.target.tagName==='INPUT'||e.target.tagName==='SELECT') return;
-        if (e.code==='Space') { e.preventDefault(); if (stingerActive) hideStinger(); else nextTurn(); }
+        if (e.code==='Space') { e.preventDefault(); if (stingerActive) hideStinger(); else nextTurn(false); }
         else if (e.key.toLowerCase()==='v') rotateViewMode();
         else if (e.key.toLowerCase()==='z'||e.key==='Backspace') undo();
         else if (e.key.toLowerCase()==='m') handleDart(0,0);
@@ -3005,6 +3387,53 @@
         }
       });
       startLiveBoardSync();
+    }
+
+    function applyRemoteEvent(ev) {
+      if (ev.clientId && ev.clientId === MY_CLIENT_ID) return;
+      isApplyingRemote = true;
+      try {
+        if (ev.action === 'next') {
+          nextTurn(false);
+        } else if (ev.action === 'undo') {
+          undo();
+        } else if (ev.action === 'add_time') {
+          addExtraPullSeconds((ev.payload && ev.payload.ms) || 10000);
+        } else if (ev.action === 'set_view' && ev.payload && ev.payload.mode) {
+          setViewMode(ev.payload.mode, false);
+        } else if (ev.action === 'new_game' && ev.payload) {
+          clearShield(); hideTurnReadyBanner();
+          match = createMatch(ev.payload.gameId, ev.payload.variantId);
+          closeModals(); renderAll();
+        } else if (ev.action === 'restart') {
+          clearShield(); hideTurnReadyBanner();
+          match = createMatch(match.gameId, match.variantId);
+          closeModals(); renderAll();
+        } else if (ev.action === 'set_players' && ev.payload) {
+          if (Array.isArray(ev.payload.roster) && ev.payload.roster.length) roster = ev.payload.roster;
+          if (Array.isArray(ev.payload.activePlayerIds) && ev.payload.activePlayerIds.length) activePlayerIds = ev.payload.activePlayerIds;
+          persist();
+          if (ev.payload.restart) {
+            clearShield(); hideTurnReadyBanner();
+            match = createMatch(match.gameId, match.variantId);
+            closeModals();
+          } else {
+            match.players.forEach(mp => {
+              const rp = roster.find(r => r.id === mp.id);
+              if (rp && typeof rp.pullSeconds === 'number') mp.pullSeconds = rp.pullSeconds;
+            });
+          }
+          renderAll();
+        } else if (ev.action === 'set_timer' && ev.payload) {
+          if (ev.payload.turnMode) settings.turnMode = ev.payload.turnMode;
+          if (typeof ev.payload.pullSeconds === 'number') settings.pullSeconds = clampSeconds(ev.payload.pullSeconds);
+          persist(); syncTimerUI();
+        } else if (typeof ev.value === 'number' && typeof ev.mult === 'number') {
+          handleDart(ev.value, ev.mult);
+        }
+      } finally {
+        isApplyingRemote = false;
+      }
     }
 
     function startLiveBoardSync() {
@@ -3022,6 +3451,28 @@
           }
         }).catch(() => {});
 
+      // Hydrate latest live match state so opening a Phone Remote or refreshing TV starts in sync
+      fetch('/api/state', { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          const st = data && data.ok ? data.state : null;
+          if (!st || !st.match || (st.updatedAt && Date.now() - st.updatedAt > 6 * 3600 * 1000)) return;
+          isApplyingRemote = true;
+          try {
+            if (Array.isArray(st.roster) && st.roster.length) roster = st.roster;
+            if (Array.isArray(st.activePlayerIds) && st.activePlayerIds.length) activePlayerIds = st.activePlayerIds;
+            if (st.turnMode) settings.turnMode = st.turnMode;
+            if (typeof st.pullSeconds === 'number') settings.pullSeconds = clampSeconds(st.pullSeconds);
+            match = { ...st.match, history: [] };
+            if (match.phase === 'pull_darts') match.phase = 'playing';
+            persist(); syncTimerUI();
+            if (st.viewMode && VIEW_ORDER.includes(st.viewMode)) setViewMode(st.viewMode, false);
+            else renderAll();
+          } finally {
+            isApplyingRemote = false;
+          }
+        }).catch(() => {});
+
       let lastSeq = null;
       let inFlight = false;
 
@@ -3035,7 +3486,7 @@
           const data = await res.json();
           if (lastSeq === null) {
             lastSeq = typeof data.seq === 'number' ? data.seq : 0;
-            if (statusEl) statusEl.textContent = 'Live ESP32 Sync: Listening';
+            if (statusEl) statusEl.textContent = 'Live Sync Active · Phone & ESP32';
             return;
           }
           if (typeof data.seq === 'number' && data.seq > lastSeq) {
@@ -3043,14 +3494,10 @@
           }
           if (Array.isArray(data.events) && data.events.length) {
             for (const ev of data.events) {
-              if (ev.action === 'next') nextTurn();
-              else if (ev.action === 'undo') undo();
-              else if (typeof ev.value === 'number' && typeof ev.mult === 'number') {
-                handleDart(ev.value, ev.mult);
-                if (statusEl) {
-                  const lbl = makeDart(ev.value, ev.mult).shortLabel;
-                  statusEl.textContent = `ESP32 Live · Last hit: ${lbl}`;
-                }
+              applyRemoteEvent(ev);
+              if (statusEl && typeof ev.value === 'number' && typeof ev.mult === 'number') {
+                const lbl = makeDart(ev.value, ev.mult).shortLabel;
+                statusEl.textContent = `Live Sync · Last hit: ${lbl}`;
               }
             }
           }
@@ -3062,7 +3509,7 @@
       };
 
       pollOnce();
-      setInterval(pollOnce, 450);
+      setInterval(pollOnce, 350);
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
