@@ -1473,6 +1473,339 @@
       padding: 9px 6px;
       font-size: 0.78rem;
     }
+    .rm-subtool-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .rm-subtool-row .ui-btn {
+      padding: 7px 6px;
+      font-size: 0.74rem;
+      color: var(--chalk-soft);
+    }
+
+    /* Subtle iPad / TV inline dock controls (Undo / Miss / Next) */
+    .dock-quick-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: 8px;
+      padding-left: 12px;
+      border-left: 1px solid var(--chalk-rule);
+    }
+    .dock-mini-btn {
+      appearance: none;
+      border: 1px solid rgba(226, 221, 206, 0.28);
+      background: rgba(15, 19, 17, 0.5);
+      color: var(--chalk-soft);
+      font-family: var(--font-ui);
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.14s, color 0.14s, border-color 0.14s;
+    }
+    .dock-mini-btn:hover {
+      background: rgba(240, 236, 224, 0.12);
+      color: var(--chalk-white);
+      border-color: rgba(240, 236, 224, 0.5);
+    }
+    .dock-mini-btn.accent {
+      border-color: rgba(229, 201, 114, 0.55);
+      color: var(--chalk-yellow);
+    }
+    .dock-mini-btn.accent:hover {
+      background: rgba(229, 201, 114, 0.18);
+      color: #FFF3C4;
+    }
+    @media (max-width: 680px) {
+      .dock-live-throw { flex-wrap: wrap; justify-content: center; gap: 8px; }
+      .dock-quick-actions { margin-left: 0; padding-left: 0; border-left: none; }
+    }
+
+    /* iOS / iPadOS one-tap Web Audio unlock chip */
+    .sound-unlock-btn {
+      appearance: none;
+      border: 1px solid rgba(229, 201, 114, 0.65);
+      background: rgba(229, 201, 114, 0.14);
+      color: var(--chalk-yellow);
+      font-family: var(--font-ui);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .sound-unlock-btn:hover { background: rgba(229, 201, 114, 0.26); }
+    .sound-unlock-btn[hidden] { display: none !important; }
+
+    /* Modal Tabs, Saved Games, Quick Rebuild, and Player History */
+    .modal-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 14px;
+      padding: 4px;
+      border-radius: 9px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid var(--chalk-rule);
+    }
+    .modal-tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--chalk-muted);
+      font-family: var(--font-ui);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 8px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .modal-tab-btn.active {
+      background: var(--chalk-white);
+      color: #161A19;
+    }
+    .save-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--slate-well);
+      border: 1px solid var(--chalk-rule);
+      margin-bottom: 8px;
+    }
+    .save-card-meta { font-size: 0.74rem; color: var(--chalk-muted); margin-top: 2px; }
+    .save-card-summary { font-size: 0.78rem; color: var(--chalk-soft); margin-top: 3px; }
+    .rebuild-player-card {
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--slate-well);
+      border: 1px solid var(--chalk-rule);
+      margin-bottom: 10px;
+    }
+    .rebuild-marks-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .rebuild-mark-btn {
+      appearance: none;
+      border: 1px solid var(--chalk-rule-strong);
+      background: rgba(15, 19, 17, 0.65);
+      color: var(--chalk-soft);
+      border-radius: 7px;
+      padding: 6px 2px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-family: var(--font-mono);
+    }
+    .rebuild-mark-btn.closed {
+      border-color: var(--chalk-yellow);
+      background: rgba(229, 201, 114, 0.16);
+      color: var(--chalk-yellow);
+    }
+    .history-player-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .history-player-card {
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--slate-well);
+      border: 1px solid var(--chalk-rule);
+    }
+    .history-player-card.selected {
+      border-color: var(--chalk-yellow);
+      background: rgba(229, 201, 114, 0.1);
+    }
+    .history-stat-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      color: var(--chalk-muted);
+      margin-top: 3px;
+    }
+    .history-stat-line strong { color: var(--chalk-white); }
+
+    /* Cricket Strategy Callout & Live Board Target Glow */
+    @keyframes stratPulse {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(105, 226, 200, 0.85)); }
+      50% { filter: drop-shadow(0 0 14px rgba(245, 212, 102, 0.95)); }
+    }
+    .strategy-ring-glow { animation: stratPulse 1.5s ease-in-out infinite; }
+
+    .coach-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      width: 100%;
+      max-width: 470px;
+      margin-top: 6px;
+    }
+    .strategy-callout {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 11px;
+      border-radius: 9px;
+      background: rgba(15, 29, 27, 0.82);
+      border: 1.5px solid rgba(114, 216, 191, 0.58);
+      text-align: left;
+    }
+    .strategy-badge {
+      font-family: var(--font-score);
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(114, 216, 191, 0.22);
+      color: #8CF0D5;
+      border: 1px solid rgba(140, 240, 213, 0.5);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .strategy-copy { min-width: 0; flex: 1; }
+    .strategy-head { font-size: 0.78rem; font-weight: 700; color: var(--chalk-white); line-height: 1.25; }
+    .strategy-reason { font-size: 0.71rem; color: var(--chalk-soft); line-height: 1.3; margin-top: 1px; }
+
+    /* Sensei Cricket Dojo Aim Coach (RPG Dialogue Text Box) */
+    .dojo-coach-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(24, 20, 14, 0.92), rgba(16, 22, 19, 0.92));
+      border: 2px solid rgba(229, 201, 114, 0.7);
+      box-shadow: inset 0 0 0 1px rgba(240, 236, 224, 0.14), 0 6px 18px rgba(0, 0, 0, 0.45);
+      text-align: left;
+    }
+    .dojo-portrait {
+      width: 50px;
+      height: 50px;
+      border-radius: 8px;
+      background: radial-gradient(circle at 50% 35%, rgba(229, 201, 114, 0.22), rgba(15, 19, 17, 0.9));
+      border: 1.5px solid rgba(229, 201, 114, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .dojo-text-wrap { min-width: 0; flex: 1; }
+    .dojo-speaker {
+      font-family: var(--font-score);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--chalk-yellow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .dojo-tip-text {
+      font-size: 0.75rem;
+      color: var(--chalk-white);
+      line-height: 1.35;
+      margin-top: 2px;
+    }
+
+    /* Bot Setup & Rules Modal */
+    .bot-diff-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .bot-diff-btn {
+      appearance: none;
+      text-align: left;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--chalk-rule-strong);
+      background: var(--slate-well);
+      color: var(--chalk-white);
+      cursor: pointer;
+    }
+    .bot-diff-btn.active {
+      border-color: var(--chalk-yellow);
+      background: rgba(229, 201, 114, 0.16);
+    }
+    .bot-diff-title { font-size: 0.82rem; font-weight: 700; display: block; }
+    .bot-diff-sub { font-size: 0.7rem; color: var(--chalk-muted); display: block; margin-top: 2px; }
+
+    .bot-pill {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(114, 216, 191, 0.2);
+      color: #8CF0D5;
+      border: 1px solid rgba(140, 240, 213, 0.45);
+      vertical-align: middle;
+      margin-left: 5px;
+    }
+    .rules-block {
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--slate-well);
+      border: 1px solid var(--chalk-rule);
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+      line-height: 1.48;
+      color: var(--chalk-soft);
+    }
+    .rules-block strong { color: var(--chalk-white); }
+    .rules-tip-box {
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: rgba(229, 201, 114, 0.1);
+      border: 1px solid rgba(229, 201, 114, 0.45);
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: var(--chalk-white);
+    }
+    .toggle-pill-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+    .toggle-pill-btn {
+      appearance: none;
+      border: 1px solid var(--chalk-rule-strong);
+      background: var(--slate-well);
+      color: var(--chalk-soft);
+      font-family: var(--font-ui);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 8px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .toggle-pill-btn.active {
+      border-color: var(--chalk-yellow);
+      background: rgba(229, 201, 114, 0.18);
+      color: var(--chalk-yellow);
+    }
   </style>
 </head>
 <body>
@@ -1522,11 +1855,16 @@
           </div>
 
           <div class="header-right">
+            <button id="btn-unlock-sound" class="sound-unlock-btn" type="button" hidden title="Tap to enable iPad/TV audio">Tap for Sound</button>
             <span id="round-indicator" class="round-indicator">Rd 1</span>
             <div class="whisper-pill" aria-label="Controls">
               <button id="btn-cycle-view" class="whisper-btn" title="Rotate View: Classic / Big Scores / Turn Focus / Board View (V)">
                 <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
                 <span id="view-label-text">Classic</span>
+              </button>
+              <button id="btn-open-rules" class="whisper-btn" title="Game Rules &amp; How to Play">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 .5c0 1.8-2.5 2-2.5 3.5"/><circle cx="12" cy="17" r="0.9" fill="currentColor" stroke="none"/></svg>
+                <span>Rules</span>
               </button>
               <button id="btn-open-pad" class="whisper-btn" title="Throw Pad (B)">
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>
@@ -1594,14 +1932,38 @@
         </div>
       </div>
 
+      <div>
+        <div class="drawer-section-label">Coaching &amp; Strategy Overlays</div>
+        <div class="toggle-pill-row">
+          <button id="toggle-strategy-mode" class="toggle-pill-btn" type="button">Strategy: Off</button>
+          <button id="toggle-dojo-mode" class="toggle-pill-btn" type="button">Dojo Coach: Off</button>
+        </div>
+      </div>
+
       <div class="drawer-nav-grid">
+        <button id="menu-bot" class="drawer-tile">
+          <span class="drawer-tile-title">Solo vs. Bot</span>
+          <span class="drawer-tile-sub">Play AI opponent</span>
+        </button>
+        <button id="menu-rules" class="drawer-tile">
+          <span class="drawer-tile-title">Game Rules</span>
+          <span class="drawer-tile-sub">How to play &amp; tips</span>
+        </button>
         <button id="menu-games" class="drawer-tile">
           <span class="drawer-tile-title">Switch Game</span>
           <span class="drawer-tile-sub">All 20 WMG08580 games</span>
         </button>
         <button id="menu-players" class="drawer-tile">
           <span class="drawer-tile-title">Players</span>
-          <span class="drawer-tile-sub">Names &amp; turn order</span>
+          <span class="drawer-tile-sub">Names &amp; pull timers</span>
+        </button>
+        <button id="menu-saves" class="drawer-tile">
+          <span class="drawer-tile-title">Saved &amp; Rebuild</span>
+          <span class="drawer-tile-sub">Recover or edit scores</span>
+        </button>
+        <button id="menu-history" class="drawer-tile">
+          <span class="drawer-tile-title">Player History</span>
+          <span class="drawer-tile-sub">Wins, stats &amp; past games</span>
         </button>
         <button id="menu-hof" class="drawer-tile">
           <span class="drawer-tile-title">Hall of Fame</span>
@@ -1648,10 +2010,12 @@
         </div>
       </div>
 
-      <div style="display:flex;gap:8px;margin-top:auto;">
+      <div style="display:flex;gap:6px;margin-top:auto;flex-wrap:wrap;">
         <button id="menu-sound" class="ui-btn" style="flex:1;">Sound: On</button>
+        <button id="menu-test-sound" class="ui-btn" title="Test audio & unlock iPad volume">Test</button>
         <button id="menu-restart" class="ui-btn ui-btn-accent" style="flex:1;">New Game</button>
       </div>
+      <button id="menu-reload-app" class="ui-btn" style="width:100%;font-size:0.74rem;color:var(--chalk-muted);">Refresh App &amp; Check Updates</button>
     </div>
   </aside>
 
@@ -1729,6 +2093,34 @@
     <div class="modal-sheet" style="max-width:560px;">
       <div class="modal-head"><h2>All-Time Hall of Fame</h2><button class="icon-close-btn" data-close-modals>×</button></div>
       <div id="modal-hof-body"></div>
+    </div>
+  </div>
+
+  <div id="modal-saves" class="modal-backdrop">
+    <div class="modal-sheet" style="max-width:600px;">
+      <div class="modal-head"><h2>Saved Games &amp; Quick Rebuild</h2><button class="icon-close-btn" data-close-modals>×</button></div>
+      <div id="modal-saves-body"></div>
+    </div>
+  </div>
+
+  <div id="modal-history" class="modal-backdrop">
+    <div class="modal-sheet" style="max-width:640px;">
+      <div class="modal-head"><h2>Player History &amp; Lifetime Stats</h2><button class="icon-close-btn" data-close-modals>×</button></div>
+      <div id="modal-history-body"></div>
+    </div>
+  </div>
+
+  <div id="modal-bot" class="modal-backdrop">
+    <div class="modal-sheet" style="max-width:520px;">
+      <div class="modal-head"><h2>Solo vs. DartBot Opponent</h2><button class="icon-close-btn" data-close-modals>×</button></div>
+      <div id="modal-bot-body"></div>
+    </div>
+  </div>
+
+  <div id="modal-rules" class="modal-backdrop">
+    <div class="modal-sheet" style="max-width:540px;">
+      <div class="modal-head"><h2 id="modal-rules-title">Game Rules</h2><button class="icon-close-btn" data-close-modals>×</button></div>
+      <div id="modal-rules-body"></div>
     </div>
   </div>
 
@@ -1961,35 +2353,100 @@
       return null;
     }
 
-    // --- SOUND FX ---
+    const CLIENT_APP_VERSION = '2026.12.26.7';
+
+    // Tiny silent WAV data URI — playing it once on iOS/iPadOS switches Safari to the Media audio channel
+    // so Web Audio works even if the iPad Control Center bell/silent switch is muted!
+    const SILENT_WAV_URI = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+
+    // --- SOUND FX (iOS / iPadOS Safari friendly + room-audible master gain) ---
     class SoundFX {
-      constructor() { this.ctx = null; }
+      constructor() { this.ctx = null; this.unlocked = false; this.mediaEl = null; }
       ensure() {
-        if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); }
-        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(()=>{});
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
         return this.ctx;
+      }
+      unlock(playChime = false) {
+        if (isRemoteMode) return;
+        const ctx = this.ensure();
+        if (!ctx) return;
+        try {
+          if (!this.mediaEl) {
+            this.mediaEl = document.createElement('audio');
+            this.mediaEl.setAttribute('playsinline', '');
+            this.mediaEl.src = SILENT_WAV_URI;
+          }
+          const p = this.mediaEl.play();
+          if (p && p.catch) p.catch(() => {});
+        } catch {}
+        const finish = () => {
+          this.unlocked = ctx.state === 'running';
+          updateAudioUnlockPill();
+          if (playChime && this.unlocked) this.turn();
+        };
+        try {
+          const buf = ctx.createBuffer(1, 1, 22050);
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(ctx.destination);
+          src.start(0);
+        } catch {}
+        if (ctx.state === 'suspended') {
+          ctx.resume().then(finish).catch(() => updateAudioUnlockPill());
+        } else {
+          finish();
+        }
       }
       tone(f, dur=0.1, type='sine', vol=0.11, delay=0) {
         if (isRemoteMode) return;
-        const ctx = this.ensure(); if (!ctx) return;
-        const t = ctx.currentTime + delay, o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = type; o.frequency.setValueAtTime(f, t);
-        g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(vol, t+0.01); g.gain.exponentialRampToValueAtTime(0.001, t+dur);
-        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t+dur+0.02);
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const schedule = () => {
+          try {
+            const gain = Math.min(0.68, vol * 3.6);
+            const t = ctx.currentTime + delay;
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = type;
+            o.frequency.setValueAtTime(f, t);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(gain, t + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            o.connect(g);
+            g.connect(ctx.destination);
+            o.start(t);
+            o.stop(t + dur + 0.03);
+          } catch {}
+        };
+        if (ctx.state === 'suspended') {
+          ctx.resume().then(() => { this.unlocked = true; updateAudioUnlockPill(); schedule(); }).catch(() => updateAudioUnlockPill());
+        } else {
+          schedule();
+        }
       }
-      hit(m) { const b = m===3?620:m===2?490:360; this.tone(b, 0.08, 'sine', 0.11); if (m>=2) this.tone(b*1.25,0.1,'triangle',0.1,0.06); if (m===3) this.tone(b*1.5,0.14,'sine',0.12,0.11); }
-      miss() { this.tone(180,0.12,'sine',0.08); this.tone(145,0.15,'sine',0.06,0.08); }
-      lock() { this.tone(260,0.08,'sine',0.08); this.tone(330,0.09,'sine',0.07,0.07); }
-      turn() { this.tone(523,0.09,'triangle',0.1); this.tone(659,0.13,'triangle',0.1,0.08); }
-      bull() { [330,349,370,349,523,659,784,1046].forEach((n,i)=>this.tone(n,i>4?0.2:0.1,i<4?'square':'triangle',0.11,i*0.075)); }
-      fanfare() { [523,659,784,1046,784,1046].forEach((f,i)=>this.tone(f,i===5?0.38:0.12,'triangle',0.13,[0,.1,.2,.31,.46,.58][i])); }
-      stamp() { this.tone(135,0.11,'sawtooth',0.12,0); this.tone(440,0.11,'triangle',0.1,0.08); this.tone(660,0.16,'triangle',0.11,0.15); }
-      sad() { [311,293,277,261].forEach((f,i)=>this.tone(f,i===3?0.46:0.2,'sawtooth',0.08,i*0.23)); }
+      hit(m) { const b = m===3?620:m===2?490:360; this.tone(b, 0.09, 'sine', 0.14); if (m>=2) this.tone(b*1.25,0.11,'triangle',0.13,0.06); if (m===3) this.tone(b*1.5,0.16,'sine',0.16,0.11); }
+      miss() { this.tone(180,0.13,'sine',0.11); this.tone(145,0.16,'sine',0.09,0.08); }
+      lock() { this.tone(260,0.09,'sine',0.11); this.tone(330,0.11,'sine',0.1,0.07); }
+      turn() { this.tone(523,0.1,'triangle',0.14); this.tone(659,0.15,'triangle',0.14,0.08); }
+      bull() { [330,349,370,349,523,659,784,1046].forEach((n,i)=>this.tone(n,i>4?0.22:0.11,i<4?'square':'triangle',0.14,i*0.075)); }
+      fanfare() { [523,659,784,1046,784,1046].forEach((f,i)=>this.tone(f,i===5?0.42:0.13,'triangle',0.16,[0,.1,.2,.31,.46,.58][i])); }
+      stamp() { this.tone(135,0.12,'sawtooth',0.14,0); this.tone(440,0.12,'triangle',0.13,0.08); this.tone(660,0.18,'triangle',0.14,0.15); }
+      sad() { [311,293,277,261].forEach((f,i)=>this.tone(f,i===3?0.48:0.22,'sawtooth',0.11,i*0.23)); }
     }
     const sfx = new SoundFX();
 
+    function updateAudioUnlockPill() {
+      const btn = document.getElementById('btn-unlock-sound');
+      if (!btn) return;
+      const needsTap = !isRemoteMode && settings.soundEnabled && (!sfx.ctx || sfx.ctx.state !== 'running');
+      btn.hidden = !needsTap;
+    }
+
     // --- STATE ---
-    let settings = { viewMode:'board', defaultBoardV4:true, turnMode:'timed', pullSeconds:30, soundEnabled:true, animationsEnabled:true, alexaEnabled:false, alexaWebhooks:{bullseye:''}, alexaTriggers:{bullseye:true,hat_trick:true,game_win:true,ton_100:false} };
+    let settings = { viewMode:'board', defaultBoardV4:true, turnMode:'timed', pullSeconds:30, soundEnabled:true, animationsEnabled:true, strategyMode:false, dojoCoach:false, autoShowRules:true, alexaEnabled:false, alexaWebhooks:{bullseye:''}, alexaTriggers:{bullseye:true,hat_trick:true,game_win:true,ton_100:false} };
     let roster = [
       { id:'p1', name:'Tara', pullSeconds:30 },
       { id:'p2', name:'Dad', pullSeconds:30 },
@@ -2007,6 +2464,10 @@
         { playerName:'House Record', metricValue:27, metricDisplay:'27 darts', variantLabel:'501 Straight', date:'2026-12-21T18:00:00Z' }
       ]
     };
+    let savedGames = [];
+    let matchHistory = [];
+    let seenGameRules = {};
+    let playerThrowLog = {};
 
     try {
       const s = localStorage.getItem('ac_v3_settings');
@@ -2020,8 +2481,10 @@
       }
       const r = localStorage.getItem('ac_v3_roster'); if (r) roster = JSON.parse(r);
       const rc = localStorage.getItem('ac_v3_records'); if (rc) allRecords = JSON.parse(rc);
+      const sv = localStorage.getItem('ac_v3_saves'); if (sv) savedGames = JSON.parse(sv);
+      const mh = localStorage.getItem('ac_v3_history'); if (mh) matchHistory = JSON.parse(mh);
+      const sg = localStorage.getItem('ac_v3_seen_rules'); if (sg) seenGameRules = JSON.parse(sg);
     } catch {}
-    // Migrate older preset turnMode strings smoothly to customizable timed seconds
     if (['auto4','auto6','auto10','auto15'].includes(settings.turnMode)) {
       settings.turnMode = 'timed';
       if (!settings.pullSeconds || settings.pullSeconds < 20) settings.pullSeconds = 30;
@@ -2034,6 +2497,9 @@
         localStorage.setItem('ac_v3_settings', JSON.stringify(settings));
         localStorage.setItem('ac_v3_roster', JSON.stringify(roster));
         localStorage.setItem('ac_v3_records', JSON.stringify(allRecords));
+        localStorage.setItem('ac_v3_saves', JSON.stringify(savedGames.slice(0, 15)));
+        localStorage.setItem('ac_v3_history', JSON.stringify(matchHistory.slice(0, 120)));
+        localStorage.setItem('ac_v3_seen_rules', JSON.stringify(seenGameRules));
       } catch {}
     };
 
@@ -2068,8 +2534,627 @@
     let shieldTimer = null, shieldEndTime = 0, shieldMaxEndTime = 0, shieldDurationMs = 30000, shieldAbsorbed = 0;
     let pendingShieldAfterStinger = false, stingerTimer = null, stingerActive = false, onStingerDone = null;
     let turnBannerTimer = null, idleTimer = null, lastVictory = null;
+    let botTurnTimers = [];
 
     const cloneSnap = (st) => { const { history, ...rest } = st; return JSON.parse(JSON.stringify(rest)); };
+
+    // --- SENSEI CRICKET DOJO MASTER SVG ---
+    function senseiCricketSVG() {
+      return `<svg viewBox="0 0 64 64" width="46" height="46" aria-hidden="true">
+        <!-- Flowing hachimaki headband tails -->
+        <path d="M16 18 Q7 22 4 15 Q9 25 16 23 Z" fill="#C94637" stroke="#5A1C15" stroke-width="1.2"/>
+        <path d="M15 21 Q6 29 5 34 Q12 29 17 24 Z" fill="#A63428" stroke="#5A1C15" stroke-width="1.2"/>
+        <!-- Cream Dojo Gi Body -->
+        <path d="M19 37 Q32 33 45 37 L49 60 H15 Z" fill="#EFE7D1" stroke="#3B3529" stroke-width="2"/>
+        <!-- Gi Cross Collar -->
+        <path d="M24 36 L34 49 L40 36" fill="none" stroke="#3B3529" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M27 36 L32 45 L37 36" fill="#5D9A54" stroke="none"/>
+        <!-- Black Belt + Knot -->
+        <rect x="17" y="48" width="30" height="5.5" rx="1.5" fill="#1C201F" stroke="#0B0D0C" stroke-width="1"/>
+        <circle cx="32" cy="50.7" r="3.4" fill="#2A2F2D" stroke="#0B0D0C" stroke-width="1"/>
+        <path d="M30 53 L26 60 M34 53 L38 60" stroke="#1C201F" stroke-width="3.2" stroke-linecap="round"/>
+        <!-- Antennae -->
+        <path d="M26 11 Q21 3 16 6" fill="none" stroke="#3A6332" stroke-width="2" stroke-linecap="round"/>
+        <path d="M38 11 Q44 3 50 6" fill="none" stroke="#3A6332" stroke-width="2" stroke-linecap="round"/>
+        <!-- Cricket Head -->
+        <ellipse cx="32" cy="24" rx="14" ry="12" fill="#6AA85E" stroke="#284723" stroke-width="2"/>
+        <!-- Red & Cream Hachimaki Headband -->
+        <path d="M18 19 Q32 15 46 19 L46 23.5 Q32 20 18 23.5 Z" fill="#EFE7D1" stroke="#5A1C15" stroke-width="1.3"/>
+        <circle cx="32" cy="19.8" r="2.7" fill="#C94637"/>
+        <!-- Focused Sensei Eyes & Wise Brows -->
+        <circle cx="26.5" cy="25.5" r="2.2" fill="#141815"/>
+        <circle cx="37.5" cy="25.5" r="2.2" fill="#141815"/>
+        <circle cx="27.2" cy="24.8" r="0.7" fill="#FFFFFF"/>
+        <circle cx="38.2" cy="24.8" r="0.7" fill="#FFFFFF"/>
+        <path d="M23.5 22.8 L29.2 24.1 M40.5 22.8 L34.8 24.1" stroke="#244020" stroke-width="1.6" stroke-linecap="round"/>
+        <!-- Little Sensei Whisker/Goatee & Bamboo Blowdart -->
+        <path d="M30 34 L32 37 L34 34" fill="#EFE7D1" stroke="#3B3529" stroke-width="1"/>
+        <line x1="35" y1="30" x2="58" y2="27" stroke="#C99E46" stroke-width="3.2" stroke-linecap="round"/>
+        <polygon points="56,24.8 62,26.6 56.5,29.5" fill="#E55849"/>
+      </svg>`;
+    }
+
+    // --- 20-GAME RULES DATABASE ---
+    const GAME_RULES_DB = {
+      cricket: {
+        objective: 'Be the first player to close all seven targets (20, 19, 18, 17, 16, 15, and Bull) while having the highest or tied score.',
+        scoring: 'Hit each target 3 times to close it (Single = 1 mark, Double = 2 marks, Triple = 3 marks). Once you close a number, any extra hits on it score points — until every opponent also closes it.',
+        winning: 'Close all 7 targets AND hold a score equal to or higher than every opponent.',
+        tip: 'Rule of 1: Grab at least a 20-point lead before playing defense, and open 19 instead of chasing a dead 20 when behind!'
+      },
+      cut_throat_cricket: {
+        objective: 'Close 20–15 and Bull while keeping the LOWEST penalty score.',
+        scoring: 'Hit each number 3 times to close it. Extra hits on a closed number ADD penalty points to every opponent who has NOT closed that number yet!',
+        winning: 'Close all 7 targets AND have the lowest (or tied-lowest) score.',
+        tip: 'In 3+ player games, focus penalty points on whichever player currently has the lowest score.'
+      },
+      no_score_cricket: {
+        objective: 'Pure accuracy race — close 20, 19, 18, 17, 16, 15, and Bull with no points scored.',
+        scoring: 'Singles = 1 mark, Doubles = 2, Triples = 3, Outer Bull = 1, Inner Bull = 2. Extra marks after 3 do not score.',
+        winning: 'First player to close all 7 targets wins immediately.',
+        tip: 'When you only need 1 mark left on a number, aim for the wide outer single bed instead of risking a miss on the double ring.'
+      },
+      scram: {
+        objective: 'Two-phase Cricket duel: one player blocks while the other scores, then you swap roles!',
+        scoring: 'Phase 1: Player 1 (Blocker) tries to close 20–15 & Bull with 1 hit each while Player 2 (Scorer) scores points on any still-open numbers. Once all 7 are blocked, roles swap for Phase 2.',
+        winning: 'Highest score after both players finish their scoring phase wins.',
+        tip: 'As the Blocker, immediately shut down 20, 19, and 18 first so the Scorer cannot pile up big points.'
+      },
+      x01: {
+        objective: 'Count down from your starting score (301, 501, 701, etc.) to reach exactly ZERO.',
+        scoring: 'Every dart subtracts its points from your remaining score. If you go below 0 (or to 1 in Double Out), you BUST and your score resets to the start of your turn.',
+        winning: 'Reach exactly 0 (finishing on a Double or Double Bull if Double Out is selected).',
+        tip: 'Aim for Triple 20 early, and leave yourself an even double like D20 (40) or D16 (32) for an easy finish.'
+      },
+      count_up: {
+        objective: 'Simple, fun high-scoring race to reach the target total first.',
+        scoring: 'Every dart adds its point value to your running total.',
+        winning: 'First player to reach or pass the target score (300, 500, or 900) wins.',
+        tip: 'Focus on steady rhythm on the 20 or 19 wedge — three singles beat two misses and a lucky triple.'
+      },
+      high_score: {
+        objective: 'Score as many points as possible in a fixed number of rounds (3, 5, or 7).',
+        scoring: 'All darts add directly to your total score.',
+        winning: 'Highest total score when the final round ends.',
+        tip: 'Keep a steady tempo and stack darts on your favorite big wedge (20, 19, or 18).'
+      },
+      round_the_clock: {
+        objective: 'Hit every number around the board in order from 1 through 20 (and Bull to finish).',
+        scoring: 'Only your current target number advances you to the next number. Doubles/Triples variants require hitting that specific ring.',
+        winning: 'First player to complete 1 through 20 and Bull wins.',
+        tip: 'Use the glowing gold target highlight on Board View to spot your next number instantly.'
+      },
+      shanghai: {
+        objective: 'Score on the round number (Round 1 = 1s, Round 2 = 2s, etc.) or hit an instant-win Shanghai!',
+        scoring: 'Only darts landing in the current round number score points (Single = 1×, Double = 2×, Triple = 3×).',
+        winning: 'Hit a Single, Double, AND Triple of the round number in one turn for an instant SHANGHAI win — otherwise highest score after all rounds wins.',
+        tip: 'Aim for the Triple first; if you hit it, immediately go for the Double and finish with the wide Single!'
+      },
+      double_down: {
+        objective: 'Start with 40 points and hit each round’s required target — or watch your score get cut in HALF!',
+        scoring: 'Rounds follow: 15, 16, Any Double, 17, 18, Any Triple, 19, 20, Bull. Hits add their value; if all 3 darts miss the round target, your total score is halved!',
+        winning: 'Highest score after Round 9 (Bull) wins.',
+        tip: 'Protecting your score from getting halved is everything — play safe for at least 1 hit before chasing triples.'
+      },
+      killer: {
+        objective: 'Claim your secret number to become a Killer, then knock out every opponent’s 3 lives!',
+        scoring: 'Hit your own assigned number 3 times to activate Killer status. Once you are a Killer, every hit on an opponent’s number removes 1 of their lives.',
+        winning: 'Last player still standing with lives remaining wins.',
+        tip: 'Check the header or player pill for your assigned number, and watch out — hitting your own number after becoming Killer is safe here, so focus on rivals!'
+      },
+      all_fives: {
+        objective: 'Make your 3-dart turn total divisible by 5 to score points.',
+        scoring: 'If your 3-dart total divides evenly by 5 (e.g., 45 ÷ 5 = 9 pts), you earn that quotient toward the target score.',
+        winning: 'First player to reach the target (51 or 71) wins.',
+        tip: 'Throw your first two darts for big numbers, then use Dart 3 to adjust the total to end in 0 or 5!'
+      },
+      golf: {
+        objective: 'Play 9 or 18 holes (Hole 1 = #1, Hole 2 = #2, etc.) aiming for the LOWEST stroke total.',
+        scoring: 'Your last dart of the turn (or best hit on the hole number) sets your strokes: Double = 1 (Hole-in-One), Triple = 2 (Eagle), Single = 3 (Par), Miss = 5 (Bogey).',
+        winning: 'Lowest total strokes after all holes wins.',
+        tip: 'If you hit a Double on Dart 1 or 2, you can tap Next Turn to lock in your Hole-in-One!'
+      },
+      baseball: {
+        objective: 'Score the most runs over 9 innings (Inning 1 = #1, Inning 2 = #2 ... Inning 9 = #9).',
+        scoring: 'Only hits on the current inning number count: Single = 1 run, Double = 2 runs, Triple = 3 runs.',
+        winning: 'Most total runs after 9 innings wins.',
+        tip: 'Every inning is a clean slate — aim for the Triple ring to rack up 3-run homers.'
+      },
+      bowling: {
+        objective: 'Knock down pins across 10 frames for the highest bowling score.',
+        scoring: 'Bull or 50+ pts on Dart 1 scores a Strike (20 pts); otherwise each dart knocks down pins up to 10.',
+        winning: 'Highest total score after Frame 10 wins.',
+        tip: 'Aim Bull or Triple 20 on Dart 1 for instant Strikes!'
+      },
+      football: {
+        objective: 'Drive down the field (100 yards per Touchdown) and score the target number of TDs.',
+        scoring: 'Single = 10 yds, Double = 25 yds, Triple = 40 yds, Bull = 100-yd Touchdown! Every 100 yards scores 7 points.',
+        winning: 'First player to reach the target Touchdowns wins.',
+        tip: 'Going for Bullseye is a Hail Mary — one hit scores an instant 100-yard touchdown!'
+      },
+      steeplechase: {
+        objective: 'Race clockwise around the dartboard from 20 all the way back to 20 — jumping the Double hurdles!',
+        scoring: 'Hit each number in board order. On Hurdles (13, 17, 8, 5), you MUST hit the Double ring to clear the hurdle.',
+        winning: 'First player to complete the full lap around the board wins.',
+        tip: 'Watch the gold highlight on the live dartboard to see which wedge or double hurdle is up next.'
+      },
+      shove_a_penny: {
+        objective: 'Close 20–15 and Bull — but excess marks spill over onto the NEXT player!',
+        scoring: 'Just like Cricket, 3 marks closes a number. Any extra marks beyond 3 subtract marks from the next player!',
+        winning: 'First player to have all 7 targets closed wins.',
+        tip: 'Watch when you only need 1 mark left — extra marks knock your opponent backward!'
+      },
+      nine_dart_century: {
+        objective: 'Get as close to 100 points as possible in 3 rounds (9 darts) without going over!',
+        scoring: 'Add up your darts toward 100. Going over 100 busts your score back to 0!',
+        winning: 'Highest score (at or under 100) after Round 3 wins.',
+        tip: 'Once you reach 90+, you can tap Next Turn early to protect your score from busting!'
+      },
+      green_vs_red: {
+        objective: 'Team color showdown — hit ONLY your team color’s double/triple rings!',
+        scoring: 'Green rings score for Green Team, Red rings score for Red Team (even if thrown by the other player!).',
+        winning: 'Highest team score after all rounds wins.',
+        tip: 'Careful — hitting the wrong color ring gives points straight to the other team!'
+      }
+    };
+
+    // --- SPECIALIST DARTBOARD GEOMETRY (420x420 SVG, WIN.MAX WMG08580) ---
+    const BOARD_GEO = {
+      CX: 210,
+      CY: 210,
+      RADII: { db: 11, sb: 25, innerSingle: 94, triple: 111, outerSingle: 152, double: 169 },
+      AIM_R: { triple: 102.5, tripleOuterLip: 112, outerSingle: 128, double: 160.5, bull: 0 }
+    };
+
+    function sectorAngleRad(val) {
+      const idx = BOARD_ORDER.indexOf(val);
+      return -Math.PI / 2 + idx * (Math.PI / 10);
+    }
+
+    function getAimCoords(val, preferredMult = 3, radiusOverride = null) {
+      if (val === 25) return { x: BOARD_GEO.CX, y: BOARD_GEO.CY };
+      const r = radiusOverride !== null ? radiusOverride : (
+        preferredMult === 3 ? BOARD_GEO.AIM_R.triple :
+        preferredMult === 2 ? BOARD_GEO.AIM_R.double :
+        BOARD_GEO.AIM_R.outerSingle
+      );
+      const a = sectorAngleRad(val);
+      return { x: BOARD_GEO.CX + r * Math.cos(a), y: BOARD_GEO.CY + r * Math.sin(a) };
+    }
+
+    function coordsToDart(x, y) {
+      const dx = x - BOARD_GEO.CX;
+      const dy = y - BOARD_GEO.CY;
+      const r = Math.hypot(dx, dy);
+      const tapX = Math.max(12, Math.min(408, Math.round(x * 10) / 10));
+      const tapY = Math.max(12, Math.min(408, Math.round(y * 10) / 10));
+
+      if (r <= BOARD_GEO.RADII.db) return { value: 25, mult: 2, tapX, tapY };
+      if (r <= BOARD_GEO.RADII.sb) return { value: 25, mult: 1, tapX, tapY };
+      if (r > BOARD_GEO.RADII.double) return { value: 0, mult: 0, tapX, tapY };
+
+      const degCW = (Math.atan2(dy, dx) * 180 / Math.PI + 90 + 360) % 360;
+      const idx = Math.floor(((degCW + 9) % 360) / 18);
+      const value = BOARD_ORDER[idx];
+      const mult =
+        r > BOARD_GEO.RADII.innerSingle && r <= BOARD_GEO.RADII.triple ? 3 :
+        r > BOARD_GEO.RADII.outerSingle && r <= BOARD_GEO.RADII.double ? 2 : 1;
+      return { value, mult, tapX, tapY };
+    }
+
+    function getDirectionalNeighbors(val) {
+      if (val === 25) return { left: [], right: [], adjacent: [] };
+      const idx = BOARD_ORDER.indexOf(val);
+      if (idx < 0) return { left: [], right: [], adjacent: [] };
+      const at = (d) => BOARD_ORDER[(idx + d + 20) % 20];
+      const centerX = getAimCoords(val, 3).x;
+      const nbs = [at(-1), at(1), at(-2), at(2)];
+      return {
+        left: nbs.filter(n => getAimCoords(n, 3).x < centerX),
+        right: nbs.filter(n => getAimCoords(n, 3).x > centerX),
+        adjacent: [at(-1), at(1)]
+      };
+    }
+
+    // --- SPECIALIST COMPETITIVE CRICKET STRATEGY ENGINE ---
+    function getCricketStrategy(st, playerIdx = st.currentPlayerIndex) {
+      if (!st || !['cricket', 'cut_throat_cricket', 'no_score_cricket', 'shove_a_penny'].includes(st.gameId)) return null;
+      const mode = st.gameId === 'cut_throat_cricket' ? 'cutthroat' : (st.gameId === 'no_score_cricket' || st.gameId === 'shove_a_penny') ? 'noscore' : 'standard';
+      const me = st.players[playerIdx];
+      if (!me) return null;
+      const opps = st.players.filter((_, i) => i !== playerIdx);
+      const dartsLeft = Math.max(1, 3 - (st.turnDarts ? st.turnDarts.length : 0));
+      const effVal = (n) => (n === 25 ? 17.5 : n);
+      const lbl = (n) => (n === 25 ? 'BULL' : String(n));
+
+      const myOpen = CRICKET_TARGETS.filter(n => (me.marks[n] || 0) < 3);
+      const myRemMarks = myOpen.reduce((s, n) => s + (3 - (me.marks[n] || 0)), 0);
+      const minOppRemMarks = opps.length
+        ? Math.min(...opps.map(o => CRICKET_TARGETS.reduce((s, n) => s + Math.max(0, 3 - (o.marks[n] || 0)), 0)))
+        : 99;
+
+      const pickMult = (n, actionType) => {
+        const needed = Math.max(0, 3 - (me.marks[n] || 0));
+        if (actionType === 'score') return n === 25 ? 2 : 3;
+        if (actionType === 'win') return needed === 1 ? 1 : (n === 25 ? 2 : 3);
+        if (actionType === 'close') {
+          if (needed === 1) {
+            if (mode === 'cutthroat' && opps.some(o => (o.marks[n] || 0) < 3)) return n === 25 ? 2 : 3;
+            return 1;
+          }
+          return n === 25 ? 2 : 3;
+        }
+        if (mode === 'noscore' && needed === 1) return 1;
+        return n === 25 ? 2 : 3;
+      };
+
+      const makeOut = (targetVal, actionType, headline, reason, backup = null) => {
+        let h = headline;
+        if (targetVal === 25) {
+          if (actionType === 'win') h = 'Center Bull for the match!';
+          else if (actionType === 'close') h = 'Shut down Bull (25/50 pt danger)';
+          else if (actionType === 'score') h = 'Pound Bull (25/50 pts) to swing lead';
+        }
+        return {
+          targetVal,
+          preferredMult: pickMult(targetVal, actionType),
+          actionType,
+          headline: h,
+          reason,
+          backupTarget: backup
+        };
+      };
+
+      // 1. No-Score / Solo Cricket
+      if (mode === 'noscore' || opps.length === 0) {
+        if (!myOpen.length) return null;
+        const t = myOpen[0];
+        const act = myOpen.length === 1 ? 'win' : 'open';
+        return makeOut(
+          t,
+          act,
+          act === 'win' ? `Close ${lbl(t)} to win!` : `Work down ${lbl(t)}s`,
+          act === 'win' ? 'Final target left — close it cleanly for the win.' : 'March straight down 20 → 15 → Bull for fastest finish.',
+          myOpen[1] ? { targetVal: myOpen[1], preferredMult: pickMult(myOpen[1], 'open'), actionType: 'open' } : null
+        );
+      }
+
+      // Score differential
+      let lead = 0;
+      if (mode === 'standard') {
+        const bestOpp = Math.max(...opps.map(o => o.score));
+        lead = me.score - bestOpp;
+      } else {
+        const bestOpp = Math.min(...opps.map(o => o.score));
+        lead = bestOpp - me.score;
+      }
+      const deficit = Math.max(0, -lead);
+
+      // Buckets
+      const bestOppScoreCT = mode === 'cutthroat' ? Math.min(...opps.map(o => o.score)) : 0;
+      const priorityOpps = mode === 'cutthroat'
+        ? (deficit > 0 ? opps.filter(o => o.score < me.score) : opps.filter(o => o.score === bestOppScoreCT))
+        : opps;
+
+      const myScoreNums = CRICKET_TARGETS.filter(n => (me.marks[n] || 0) >= 3 && priorityOpps.some(o => (o.marks[n] || 0) < 3));
+      const scoreWeight = (n) => {
+        if (mode !== 'cutthroat') return effVal(n);
+        const extra = opps.filter(o => (o.marks[n] || 0) < 3).length - 1;
+        return effVal(n) * (1 + 0.18 * Math.max(0, extra));
+      };
+      const bestScore = myScoreNums.length ? myScoreNums.reduce((a, b) => scoreWeight(b) > scoreWeight(a) ? b : a) : null;
+
+      const oppThreats = CRICKET_TARGETS.filter(n => (me.marks[n] || 0) < 3 && opps.some(o => (o.marks[n] || 0) >= 3));
+      const threatWeight = (n) => {
+        if (mode !== 'cutthroat') return effVal(n) + (me.marks[n] || 0) * 1.2;
+        const closers = opps.filter(o => (o.marks[n] || 0) >= 3).length;
+        const soleOpen = opps.every(o => (o.marks[n] || 0) >= 3);
+        return effVal(n) * (1 + 0.35 * Math.max(0, closers - 1)) * (soleOpen ? 1.25 : 1.0);
+      };
+      const bestThreat = oppThreats.length ? oppThreats.reduce((a, b) => threatWeight(b) > threatWeight(a) ? b : a) : null;
+
+      const unopened = CRICKET_TARGETS.filter(n => (me.marks[n] || 0) < 3 && opps.every(o => (o.marks[n] || 0) < 3));
+      const bestUnopened = unopened[0] || null;
+
+      // 2. Immediate Win Checks
+      if (lead >= 0 && myOpen.length === 1) {
+        const t = myOpen[0], need = 3 - (me.marks[t] || 0);
+        return makeOut(
+          t,
+          'win',
+          need === 1 ? `Close ${lbl(t)} for the win!` : `Finish ${lbl(t)} to win!`,
+          `You hold the score advantage — ${need} more mark${need > 1 ? 's' : ''} ends the match.`,
+          lead === 0 && bestScore ? { targetVal: bestScore, preferredMult: pickMult(bestScore, 'score'), actionType: 'score' } : null
+        );
+      }
+      if (myOpen.length === 0 && deficit > 0 && bestScore) {
+        return makeOut(
+          bestScore,
+          'win',
+          `Score ${deficit}+ on ${lbl(bestScore)} to win!`,
+          `All 7 closed — just erase the ${deficit}-pt deficit to claim victory.`
+        );
+      }
+
+      // 3. Behind on Points
+      if (deficit > 0) {
+        const oppAboutToWin = minOppRemMarks <= 3;
+        if (bestScore) {
+          if (oppAboutToWin) {
+            return makeOut(bestScore, 'score', `Point on ${lbl(bestScore)} now!`, `Opponent is close to finishing — flip the ${deficit}-pt deficit immediately.`, bestThreat ? { targetVal: bestThreat, preferredMult: pickMult(bestThreat, 'close'), actionType: 'close' } : null);
+          }
+          if (!bestThreat || effVal(bestScore) >= effVal(bestThreat)) {
+            return makeOut(bestScore, 'score', `Score on ${lbl(bestScore)}`, `Down ${deficit} pts — your ${lbl(bestScore)} out-scores their board; take the lead first.`, bestThreat ? { targetVal: bestThreat, preferredMult: pickMult(bestThreat, 'close'), actionType: 'close' } : null);
+          }
+          if (deficit <= bestScore && dartsLeft === 1) {
+            return makeOut(bestScore, 'score', `1 hit on ${lbl(bestScore)} flips lead!`, `Last dart — a single ${lbl(bestScore)} erases the ${deficit}-pt deficit.`, { targetVal: bestThreat, preferredMult: pickMult(bestThreat, 'close'), actionType: 'close' });
+          }
+          if (deficit <= 2 * bestThreat) {
+            return makeOut(bestThreat, 'close', `Close ${lbl(bestThreat)} to stop bleeding`, `Opponent owns higher ${lbl(bestThreat)}s — shut it down, then point back on ${lbl(bestScore)}.`, { targetVal: bestScore, preferredMult: pickMult(bestScore, 'score'), actionType: 'score' });
+          }
+          const alt = (bestUnopened && effVal(bestUnopened) > effVal(bestScore)) ? bestUnopened : bestScore;
+          const act = alt === bestUnopened ? 'open' : 'score';
+          return makeOut(alt, act, act === 'open' ? `Open ${lbl(alt)} for bigger points` : `Rally points on ${lbl(alt)}`, `Down ${deficit} pts — stay aggressive and build scoring leverage.`, { targetVal: bestThreat, preferredMult: pickMult(bestThreat, 'close'), actionType: 'close' });
+        } else {
+          if (bestUnopened) {
+            if (oppAboutToWin || !bestThreat || effVal(bestUnopened) > effVal(bestThreat) || deficit >= bestThreat) {
+              return makeOut(bestUnopened, 'open', `Open ${lbl(bestUnopened)} for counter-points`, `Down ${deficit} with no scoring weapon — open ${lbl(bestUnopened)} instead of chasing dead numbers.`, bestThreat ? { targetVal: bestThreat, preferredMult: pickMult(bestThreat, 'close'), actionType: 'close' } : null);
+            }
+            return makeOut(bestThreat, 'close', `Close ${lbl(bestThreat)}`, `Small deficit (${deficit}) with marks already on ${lbl(bestThreat)} — close it quickly.`, { targetVal: bestUnopened, preferredMult: pickMult(bestUnopened, 'open'), actionType: 'open' });
+          }
+          if (bestThreat) {
+            return makeOut(bestThreat, 'close', `Close ${lbl(bestThreat)}`, `All remaining targets are opponent-owned — shut down ${lbl(bestThreat)} first.`);
+          }
+        }
+      }
+
+      // 4. Ahead or Tied on Points (Rule of 1 & Lockout Control)
+      if (bestThreat) {
+        if (lead === 0 && bestScore && effVal(bestScore) > effVal(bestThreat)) {
+          return makeOut(bestScore, 'score', `Rule of 1: Point on ${lbl(bestScore)}`, `Tied with the stronger weapon — take the lead first, then close ${lbl(bestThreat)}.`, { targetVal: bestThreat, preferredMult: pickMult(bestThreat, 'close'), actionType: 'close' });
+        }
+        if (lead > 0 && lead < bestThreat && bestScore && effVal(bestScore) > effVal(bestThreat) && (me.marks[bestThreat] || 0) === 0) {
+          return makeOut(bestScore, 'score', `Pad lead on ${lbl(bestScore)}`, `Add a 1-hit cushion over their ${lbl(bestThreat)} before switching to defense.`, { targetVal: bestThreat, preferredMult: pickMult(bestThreat, 'close'), actionType: 'close' });
+        }
+        if (bestUnopened && effVal(bestUnopened) > effVal(bestThreat) && lead >= bestThreat) {
+          return makeOut(bestUnopened, 'open', `Claim ${lbl(bestUnopened)} while ahead`, `Up ${lead} pts — grab higher-value ${lbl(bestUnopened)} while it's untouched.`, { targetVal: bestThreat, preferredMult: pickMult(bestThreat, 'close'), actionType: 'close' });
+        }
+        return makeOut(bestThreat, 'close', `Lock out ${lbl(bestThreat)}`, `You're ahead${lead > 0 ? ` by ${lead}` : ''} — close ${lbl(bestThreat)} to kill their only way back.`, bestUnopened ? { targetVal: bestUnopened, preferredMult: pickMult(bestUnopened, 'open'), actionType: 'open' } : null);
+      }
+
+      if (lead === 0 && bestScore && myRemMarks > 3) {
+        return makeOut(bestScore, 'score', `Rule of 1: Grab lead on ${lbl(bestScore)}`, `Score once on ${lbl(bestScore)} so you control the finish line and force a reaction.`, bestUnopened ? { targetVal: bestUnopened, preferredMult: pickMult(bestUnopened, 'open'), actionType: 'open' } : null);
+      }
+
+      if (bestUnopened) {
+        return makeOut(bestUnopened, 'open', `Open ${lbl(bestUnopened)}s`, lead > 0 ? `Up ${lead} pts with no threats — march cleanly down the board.` : `Claim ${lbl(bestUnopened)} next to stay ahead in the race.`, unopened[1] ? { targetVal: unopened[1], preferredMult: pickMult(unopened[1], 'open'), actionType: 'open' } : null);
+      }
+      if (bestScore) {
+        return makeOut(bestScore, 'score', `Press advantage on ${lbl(bestScore)}`, 'Keep scoring pressure high.');
+      }
+      return null;
+    }
+
+    // --- SPECIALIST REALISTIC DARTBOT AI (2D GAUSSIAN DISPERSION) ---
+    const BOT_PROFILES = {
+      rookie: { id:'rookie', name:'Rookie Bot', label:'Pub Newcomer', desc:'~1.2 MPR · Relaxed pace', sigmaX:39.0, sigmaY:44.0, numAimR:126, iq:0.60 },
+      casual: { id:'casual', name:'League Bot', label:'League Regular', desc:'~1.9 MPR · Balanced match', sigmaX:27.0, sigmaY:31.0, numAimR:112, iq:0.80 },
+      sharp:  { id:'sharp',  name:'Sharp Bot',  label:'Club Sharpshooter', desc:'~2.7 MPR · Tough rival', sigmaX:18.5, sigmaY:21.5, numAimR:102.5, iq:0.92 },
+      pro:    { id:'pro',    name:'Agent Bot',  label:'Agent Cricket Pro', desc:'~3.7 MPR · Laser darts', sigmaX:14.5, sigmaY:16.5, numAimR:102.5, iq:1.00 }
+    };
+
+    function randn() {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    }
+
+    function chooseBotAim(st, botIdx, prof) {
+      const def = getGameDef(st.gameId);
+      const bot = st.players[botIdx];
+
+      // 1. Cricket family (uses Specialist Cricket Strategy + IQ)
+      if (def.layout === 'cricket' && st.gameId !== 'scram') {
+        const strat = getCricketStrategy(st, botIdx);
+        if (strat) {
+          let chosen = strat;
+          if (Math.random() > prof.iq) {
+            if (prof.id === 'rookie') {
+              const firstOpen = CRICKET_TARGETS.find(n => (bot.marks[n] || 0) < 3) || 20;
+              chosen = { targetVal: firstOpen, preferredMult: 1 };
+            } else if (strat.backupTarget) {
+              chosen = strat.backupTarget;
+            }
+          }
+          const r = chosen.targetVal === 25 ? 0 : (chosen.preferredMult === 1 ? BOARD_GEO.AIM_R.outerSingle : prof.numAimR);
+          const pt = getAimCoords(chosen.targetVal, chosen.preferredMult, r);
+          return { targetVal: chosen.targetVal, preferredMult: chosen.preferredMult, aimX: pt.x, aimY: pt.y };
+        }
+      }
+
+      // 2. X01 family
+      if (st.gameId === 'x01') {
+        const rem = bot.score;
+        const dbl = !!(st.variant && st.variant.doubleOut);
+        let tv = 20, pm = 3, r = prof.numAimR;
+        if (dbl) {
+          if (rem === 50) { tv = 25; pm = 2; r = 0; }
+          else if (rem <= 40 && rem % 2 === 0) { tv = rem / 2; pm = 2; r = BOARD_GEO.AIM_R.double; }
+          else if (rem < 40 && rem % 2 === 1) {
+            const p2 = [32, 16, 8, 4, 2].find(d => d < rem) || 2;
+            tv = rem - p2; pm = 1; r = BOARD_GEO.AIM_R.outerSingle;
+          } else if (rem <= 60 && rem > 40) {
+            tv = rem <= 50 ? Math.max(1, rem - 32) : Math.max(1, rem - 40);
+            pm = 1; r = BOARD_GEO.AIM_R.outerSingle;
+          }
+        } else {
+          if (rem <= 20) { tv = rem; pm = 1; r = BOARD_GEO.AIM_R.outerSingle; }
+          else if (rem === 25) { tv = 25; pm = 1; r = 0; }
+          else if (rem === 50) { tv = 25; pm = 2; r = 0; }
+          else if (rem <= 60 && rem % 3 === 0) { tv = rem / 3; pm = 3; r = prof.numAimR; }
+        }
+        const pt = getAimCoords(tv, pm, r);
+        return { targetVal: tv, preferredMult: pm, aimX: pt.x, aimY: pt.y };
+      }
+
+      // 3. Target-based games (Round the Clock, Shanghai, Baseball, Golf, Double Down, Steeplechase, Killer)
+      const active = getActiveTargetNums(st);
+      if (active.nums.size > 0) {
+        const tv = [...active.nums][0];
+        const pm = active.reqMult || (prof.id === 'rookie' ? 1 : 3);
+        const r = tv === 25 ? 0 : (pm === 2 ? BOARD_GEO.AIM_R.double : pm === 1 ? BOARD_GEO.AIM_R.outerSingle : prof.numAimR);
+        const pt = getAimCoords(tv, pm, r);
+        return { targetVal: tv, preferredMult: pm, aimX: pt.x, aimY: pt.y };
+      }
+
+      // 4. Default (Count Up, High Score, Bowling, Football, etc.): aim 20
+      const pt = getAimCoords(20, 3, prof.numAimR);
+      return { targetVal: 20, preferredMult: 3, aimX: pt.x, aimY: pt.y };
+    }
+
+    function computeBotThrow(st, botIdx, difficulty = 'casual') {
+      const prof = BOT_PROFILES[difficulty] || BOT_PROFILES.casual;
+      const aim = chooseBotAim(st, botIdx, prof);
+      const landX = aim.aimX + randn() * prof.sigmaX;
+      const landY = aim.aimY + randn() * prof.sigmaY;
+      const landed = coordsToDart(landX, landY);
+      return { ...landed, intendedTarget: aim.targetVal, intendedMult: aim.preferredMult };
+    }
+
+    // --- SPECIALIST SENSEI CRICKET DOJO AIM COACH ---
+    function analyzeAimPatterns(recentThrows, targetVal) {
+      const tLbl = targetVal === 25 ? 'Bull' : String(targetVal);
+      const list = Array.isArray(recentThrows) ? recentThrows : [];
+      const tAim = getAimCoords(targetVal, targetVal === 25 ? 2 : 3);
+
+      // Filter to throws intended for this target (or landing within 2 wedges / 85px of Bull)
+      const adj = getDirectionalNeighbors(targetVal);
+      const nearSet = new Set([targetVal, ...adj.left, ...adj.right]);
+      const matched = list.filter(t => {
+        if (t.intendedTarget && t.intendedTarget === targetVal) return true;
+        if (targetVal === 25) return Math.hypot((t.tapX || 210) - 210, (t.tapY || 210) - 210) <= 88;
+        return nearSet.has(t.value);
+      }).slice(-9);
+
+      if (matched.length < 3) {
+        return {
+          pattern: 'warming_up',
+          severity: 'nudge',
+          title: `Warming Up on ${tLbl}`,
+          tip: `Line up your eye, elbow, and the ${tLbl} bed in one calm vertical plane. Log ${3 - matched.length} more dart${3 - matched.length === 1 ? '' : 's'} so Sensei can read your grouping!`,
+          centroid: null
+        };
+      }
+
+      const N = matched.length;
+      const weightsRaw = matched.map((_, i) => Math.pow(0.85, N - 1 - i));
+      const wSum = weightsRaw.reduce((a, b) => a + b, 0);
+      const w = weightsRaw.map(v => v / wSum);
+
+      const dxs = matched.map(t => (typeof t.tapX === 'number' ? t.tapX : tAim.x) - tAim.x);
+      const dys = matched.map(t => (typeof t.tapY === 'number' ? t.tapY : tAim.y) - tAim.y);
+      const meanDx = dxs.reduce((s, v, i) => s + v * w[i], 0);
+      const meanDy = dys.reduce((s, v, i) => s + v * w[i], 0);
+      const spreadX = Math.sqrt(dxs.reduce((s, v, i) => s + w[i] * Math.pow(v - meanDx, 2), 0));
+      const spreadY = Math.sqrt(dys.reduce((s, v, i) => s + w[i] * Math.pow(v - meanDy, 2), 0));
+      const radialSpread = Math.hypot(spreadX, spreadY);
+      const biasMag = Math.hypot(meanDx, meanDy);
+      const centroid = {
+        x: Math.max(16, Math.min(404, tAim.x + meanDx)),
+        y: Math.max(16, Math.min(404, tAim.y + meanDy))
+      };
+
+      const hitRate = matched.filter(t => t.value === targetVal).length / N;
+      const missRate = matched.filter(t => t.value === 0).length / N;
+      const leftHits = matched.filter(t => adj.left.includes(t.value));
+      const rightHits = matched.filter(t => adj.right.includes(t.value));
+      const adjHits = matched.filter(t => adj.adjacent.includes(t.value));
+
+      const leftName = leftHits.length ? String(leftHits[leftHits.length - 1].value) : (adj.left[0] ? String(adj.left[0]) : 'left');
+      const rightName = rightHits.length ? String(rightHits[rightHits.length - 1].value) : (adj.right[0] ? String(adj.right[0]) : 'right');
+      const sideText = (dir) => targetVal === 25 ? `${dir} of Bull` : `${dir} into ${dir === 'left' ? leftName : rightName}`;
+
+      if (radialSpread <= 18 && biasMag <= 14 && hitRate >= 0.70) {
+        return { pattern: 'tight_laser', severity: 'praise', title: `Laser Grouping on ${tLbl}`, tip: `Razor-tight grouping on ${tLbl} — your release is locked in! Hold this exact tempo and finish with full finger extension toward the bed.`, centroid };
+      }
+      if (radialSpread <= 22 && biasMag >= 16) {
+        if (Math.abs(meanDx) >= Math.abs(meanDy)) {
+          const dir = meanDx < 0 ? 'left' : 'right';
+          const opp = dir === 'left' ? 'right' : 'left';
+          return { pattern: 'tight_offset', severity: 'fix', title: `Tight Group · Slightly ${dir === 'left' ? 'Left' : 'Right'}`, tip: `Your grouping is super tight, just sitting ${sideText(dir)} — the easiest fix in darts! Shift your front foot one inch ${opp} without changing your smooth swing.`, centroid };
+        }
+        const hi = meanDy < 0;
+        return { pattern: 'tight_offset', severity: 'fix', title: `Tight Group · Slightly ${hi ? 'High' : 'Low'}`, tip: `Great tight grouping, just landing ${hi ? 'high' : 'low'} of ${tLbl}! ${hi ? 'Delay release a split-second and extend fully through the target.' : 'Lift your set-point elbow slightly and release cleanly on the upswing.'}`, centroid };
+      }
+      if ((meanDx <= -15 && Math.abs(meanDx) > 1.1 * Math.abs(meanDy)) || leftHits.length / N >= 0.35) {
+        return { pattern: 'lateral_drift_left', severity: 'fix', title: `Drifting Left${targetVal === 25 ? '' : ' into ' + leftName}`, tip: `You're drifting ${sideText('left')} on ${tLbl}, usually from pulling across your body. Square your shoulder, tuck your elbow under your sight line, and follow straight at the wire.`, centroid };
+      }
+      if ((meanDx >= 15 && Math.abs(meanDx) > 1.1 * Math.abs(meanDy)) || rightHits.length / N >= 0.35) {
+        return { pattern: 'lateral_drift_right', severity: 'fix', title: `Pushing Right${targetVal === 25 ? '' : ' into ' + rightName}`, tip: `You're pushing ${sideText('right')} on ${tLbl}, often from opening the wrist on release. Pull straight back toward your eye and keep your wrist neutral through follow-through.`, centroid };
+      }
+      if (meanDy <= -16 && Math.abs(meanDy) >= Math.abs(meanDx)) {
+        return { pattern: 'vertical_high', severity: 'fix', title: `Sailing High on ${tLbl}`, tip: `Your line on ${tLbl} is solid, but darts are sailing high from an early release. Smooth out your acceleration and let your forearm extend further before releasing.`, centroid };
+      }
+      if (meanDy >= 16 && Math.abs(meanDy) >= Math.abs(meanDx)) {
+        return { pattern: 'vertical_low', severity: 'fix', title: `Dropping Low on ${tLbl}`, tip: `Your horizontal line on ${tLbl} is right there, just dropping low from a late release or dipping elbow. Lift your elbow slightly at set point and commit to a crisp follow-through.`, centroid };
+      }
+      if (spreadX <= 22 && spreadY >= 30 && spreadY / Math.max(spreadX, 1) >= 1.45) {
+        return { pattern: 'vertical_scatter', severity: 'nudge', title: `Straight Line · Height Drift`, tip: `Awesome straight line on ${tLbl} — only your height is varying dart to dart. Pause briefly at the same set point before each throw so your release timing stays identical.`, centroid };
+      }
+      if (spreadX >= 28 && (adjHits.length / N >= 0.40 || spreadX > 1.35 * spreadY)) {
+        const pair = targetVal === 25 ? 'both sides of Bull' : `${adj.adjacent[0]} and ${adj.adjacent[1]}`;
+        return { pattern: 'horizontal_scatter', severity: 'fix', title: `Splitting Sides of ${tLbl}`, tip: `Darts are splitting ${pair} from side-to-side sway. Anchor your front foot firmly and hinge only from a still, locked elbow.`, centroid };
+      }
+      if (radialSpread >= 38 || missRate >= 0.30) {
+        const bed = targetVal === 25 ? 'whole outer Bull ring' : `wide outer ${tLbl} single bed`;
+        return { pattern: 'wide_scatter', severity: 'nudge', title: `Reset Your Rhythm`, tip: `Take a breath and aim for the ${bed} to build rhythm first. Plant your stance, keep your head still, and throw all three darts at the same calm tempo.`, centroid };
+      }
+      const hitPct = Math.round(hitRate * 100);
+      return { pattern: 'steady_progress', severity: 'praise', title: `Steady Form on ${tLbl}`, tip: `Solid ${hitPct}% accuracy on ${tLbl} — you're right in the zone! Use your first dart as a visual marker and follow the exact same arc to stack darts two and three.`, centroid };
+    }
+
+    function cancelBotTurn() {
+      botTurnTimers.forEach(t => clearTimeout(t));
+      botTurnTimers = [];
+    }
+
+    function scheduleBotTurnIfNeeded() {
+      cancelBotTurn();
+      if (!match || match.phase !== 'playing') return;
+      const cur = match.players[match.currentPlayerIndex];
+      if (!cur || !cur.isBot) return;
+      // Only TV/iPad drives the bot (unless running locally without a server) so Phone & iPad never double-throw!
+      if (isRemoteMode && isHostedHttp()) return;
+
+      const dartsRemaining = Math.max(0, 3 - (match.turnDarts ? match.turnDarts.length : 0));
+      const botId = cur.id;
+      const botDiff = cur.botDifficulty || 'casual';
+
+      for (let i = 0; i < dartsRemaining; i++) {
+        const tid = setTimeout(() => {
+          const active = match.players[match.currentPlayerIndex];
+          if (!active || active.id !== botId || match.phase !== 'playing') return;
+          const shot = computeBotThrow(match, match.currentPlayerIndex, botDiff);
+          handleDart(shot.value, shot.mult, { tapX: shot.tapX, tapY: shot.tapY, isBotShot: true });
+        }, 780 + i * 900);
+        botTurnTimers.push(tid);
+      }
+    }
+
+    function maybeShowFirstTimeRules() {
+      if (!settings.autoShowRules || isRemoteMode) return;
+      if (!match || match.phase !== 'playing') return;
+      const cur = match.players[match.currentPlayerIndex];
+      if (!cur || cur.isBot) return;
+      const key = cur.name;
+      if (!seenGameRules[key]) seenGameRules[key] = [];
+      if (!seenGameRules[key].includes(match.gameId)) {
+        seenGameRules[key].push(match.gameId);
+        persist();
+        openRulesModal(match.gameId, cur.name);
+      }
+    }
 
     function getPlayerNeedSummary(st, idx = st.currentPlayerIndex) {
       const p = st.players[idx];
@@ -2140,6 +3225,8 @@
         viewMode: settings.viewMode,
         turnMode: settings.turnMode,
         pullSeconds: settings.pullSeconds,
+        strategyMode: !!settings.strategyMode,
+        dojoCoach: !!settings.dojoCoach,
         shieldRemainingMs: match.phase === 'pull_darts' && settings.turnMode === 'timed'
           ? Math.max(0, shieldEndTime - Date.now())
           : 0,
@@ -2157,8 +3244,124 @@
       }).catch(() => {});
     }
 
+    function getBoardTapCoords(svgEl, evt) {
+      if (!svgEl || !evt || typeof evt.clientX !== 'number') return {};
+      const rect = svgEl.getBoundingClientRect();
+      if (!rect || !rect.width || !rect.height) return {};
+      const x = Math.max(14, Math.min(406, Math.round(((evt.clientX - rect.left) / rect.width) * 420 * 10) / 10));
+      const y = Math.max(14, Math.min(406, Math.round(((evt.clientY - rect.top) / rect.height) * 420 * 10) / 10));
+      return { tapX: x, tapY: y };
+    }
+
+    function buildMatchSummary(stMatch) {
+      if (!stMatch || !Array.isArray(stMatch.players)) return '';
+      const def = getGameDef(stMatch.gameId);
+      const isCricket = def.layout === 'cricket';
+      return stMatch.players.map(p => {
+        if (isCricket) {
+          const closed = CRICKET_TARGETS.filter(t => (p.marks && p.marks[t] >= 3)).length;
+          return `${p.name}: ${p.score} (${closed}/7)`;
+        }
+        return `${p.name}: ${p.score}`;
+      }).join(' · ');
+    }
+
+    function saveGameSnapshot(reason = 'Manual Save') {
+      const def = getGameDef(match.gameId);
+      const snap = buildLiveStateSnapshot();
+      const entry = {
+        id: 'sv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        savedAt: Date.now(),
+        reason,
+        gameName: def.name,
+        round: match.round || 1,
+        summary: buildMatchSummary(match),
+        state: snap
+      };
+      savedGames = [entry, ...savedGames.filter(s => s.id !== entry.id)].slice(0, 15);
+      persist();
+      if (isHostedHttp()) {
+        fetch('/api/saves', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(entry)
+        }).then(r => r.ok ? r.json() : null).then(d => {
+          if (d && d.ok && Array.isArray(d.saves)) { savedGames = d.saves; persist(); }
+        }).catch(() => {});
+      }
+      return entry;
+    }
+
+    function autoSaveCurrentMatchIfActive(reason) {
+      if (!match || !Array.isArray(match.players)) return;
+      const totalDarts = match.players.reduce((s, p) => s + (p.dartsThrown || 0), 0);
+      if (totalDarts > 0) saveGameSnapshot(reason);
+    }
+
+    function restoreSavedGame(saveObj) {
+      if (!saveObj || !saveObj.state || !saveObj.state.match) return;
+      const st = JSON.parse(JSON.stringify(saveObj.state));
+      if (st.match.phase === 'pull_darts') st.match.phase = 'playing';
+      applyFullServerState(st, { keepHistory: false });
+      closeModals();
+      closeDrawers();
+      lastRemoteFeedback = `Restored ${saveObj.gameName} (Rd ${st.match.round || 1})`;
+      broadcastAction({
+        action: 'restore_game',
+        payload: { saveId: saveObj.id },
+        stateSnapshot: buildLiveStateSnapshot()
+      });
+      renderAll();
+    }
+
+    function recordMatchToHistory(m) {
+      if (!m || !Array.isArray(m.players) || m.winnerIndex === null || m.winnerIndex === undefined) return;
+      const def = getGameDef(m.gameId);
+      const winner = m.players[m.winnerIndex];
+      const entry = {
+        id: 'mh_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        date: new Date().toISOString(),
+        gameId: m.gameId,
+        gameName: def.name,
+        variantLabel: (m.variant && m.variant.label) || def.name,
+        rounds: m.round || 1,
+        winnerName: winner ? winner.name : '',
+        winReason: m.winReason || '',
+        players: m.players.map((p, idx) => ({
+          id: p.id,
+          name: p.name,
+          score: p.score,
+          dartsThrown: p.dartsThrown || 0,
+          roundsPlayed: p.roundsPlayed || 0,
+          bestTurn: p.bestTurn || 0,
+          bulls: p.bulls || 0,
+          triples: p.triples || 0,
+          marksClosed: CRICKET_TARGETS.filter(t => (p.marks && p.marks[t] >= 3)).length,
+          won: idx === m.winnerIndex
+        }))
+      };
+      matchHistory = [entry, ...matchHistory.filter(x => x.id !== entry.id)].slice(0, 120);
+      persist();
+      if (isHostedHttp()) {
+        fetch('/api/history', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(entry)
+        }).then(r => r.ok ? r.json() : null).then(d => {
+          if (d && d.ok && Array.isArray(d.history)) { matchHistory = d.history; persist(); }
+        }).catch(() => {});
+      }
+    }
+
     function startFreshMatch(gameId, variantId, opts = {}) {
-      const { broadcast = true, feedback = '' } = opts;
+      const { broadcast = true, feedback = '', skipAutoSave = false } = opts;
+      if (!skipAutoSave && broadcast && !isApplyingRemote) {
+        const label = gameId === match.gameId && variantId === match.variantId
+          ? 'Auto-saved before New Game'
+          : 'Auto-saved before Switch Game';
+        autoSaveCurrentMatchIfActive(label);
+      }
+      cancelBotTurn();
       hideStinger();
       clearShield();
       hideTurnReadyBanner();
@@ -2179,6 +3382,8 @@
         });
       }
       renderAll();
+      scheduleBotTurnIfNeeded();
+      setTimeout(maybeShowFirstTimeRules, 180);
     }
 
     function flashAlexaEdge() {
@@ -2198,7 +3403,7 @@
       }
     }
 
-    function handleDart(value, mult) {
+    function handleDart(value, mult, opts = {}) {
       if (match.phase === 'finished') return;
       const dLabel = makeDart(value, mult);
       hideTurnReadyBanner();
@@ -2231,8 +3436,32 @@
 
       match.history = [...match.history.slice(-25), cloneSnap(match)];
       const dart = makeDart(value, mult);
+      if (typeof opts.tapX === 'number' && typeof opts.tapY === 'number') {
+        dart.tapX = opts.tapX;
+        dart.tapY = opts.tapY;
+      }
       const p = match.players[match.currentPlayerIndex];
       const events = [];
+
+      // Log human throws into Sensei Dojo Aim Coach buffer with intended target
+      if (p && !p.isBot && !opts.isBotShot) {
+        const stratNow = getCricketStrategy(match, match.currentPlayerIndex);
+        const activeNums = getActiveTargetNums(match);
+        const intended = stratNow ? stratNow.targetVal : (activeNums.nums.size ? [...activeNums.nums][0] : 20);
+        const fallbackPt = dart.value > 0
+          ? getAimCoords(dart.value, dart.mult || 1)
+          : { x: 210, y: 24 };
+        if (!playerThrowLog[p.name]) playerThrowLog[p.name] = [];
+        playerThrowLog[p.name].push({
+          value: dart.value,
+          mult: dart.mult,
+          tapX: typeof dart.tapX === 'number' ? dart.tapX : fallbackPt.x,
+          tapY: typeof dart.tapY === 'number' ? dart.tapY : fallbackPt.y,
+          intendedTarget: intended,
+          ts: Date.now()
+        });
+        if (playerThrowLog[p.name].length > 36) playerThrowLog[p.name] = playerThrowLog[p.name].slice(-36);
+      }
 
       if (match.turnDarts.length === 0) {
         match.turnStartScore = p.score; match.turnHitTarget = false; match.turnShanghaiHits = {1:false,2:false,3:false};
@@ -2382,7 +3611,12 @@
         if (showedStinger) { pendingShieldAfterStinger = true; document.body.classList.add('state-pull-darts'); }
         else startShield();
       }
-      broadcastAction({ value, mult });
+      broadcastAction({
+        value,
+        mult,
+        tapX: typeof opts.tapX === 'number' ? opts.tapX : undefined,
+        tapY: typeof opts.tapY === 'number' ? opts.tapY : undefined
+      });
       renderAll();
     }
 
@@ -2404,17 +3638,21 @@
         list.sort((a,b)=>def.higherIsBetter?b.metricValue-a.metricValue:a.metricValue-b.metricValue);
         allRecords[match.gameId] = list.slice(0,10);
         persist();
-        if (isHostedHttp()) {
-          fetch('/api/records', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(rec)
-          }).catch(() => {});
+        if (!isApplyingRemote) {
+          recordMatchToHistory(match);
+          saveGameSnapshot(`Finished · ${w.name} won`);
+          if (isHostedHttp()) {
+            fetch('/api/records', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(rec)
+            }).catch(() => {});
+          }
         }
         const rank = list.findIndex(x=>x._uid===rec._uid);
         lastVictory = { top3:list.slice(0,3), rankAchieved:rank>=0&&rank<3?rank+1:null };
-        if (settings.soundEnabled) sfx.fanfare();
-        if (lastVictory.rankAchieved && settings.animationsEnabled) {
+        if (shouldPlaySound()) sfx.fanfare();
+        if (lastVictory.rankAchieved && settings.animationsEnabled && !isRemoteMode) {
           showStinger({ type:'top3', rank:lastVictory.rankAchieved, player:w.name }, openVictoryModal);
           return true;
         }
@@ -2582,6 +3820,24 @@
       document.body.classList.add('state-pull-darts');
       shieldAbsorbed = 0;
 
+      const cur = match.players[match.currentPlayerIndex];
+      // Robots don't have physical darts to pull — smoothly advance after a quick 1.5s recap!
+      if (cur && cur.isBot) {
+        shieldDurationMs = 1500;
+        shieldEndTime = Date.now() + 1500;
+        if (!isRemoteMode) {
+          const tid = setTimeout(() => {
+            if (match.phase === 'pull_darts') {
+              clearShield();
+              nextTurn(false);
+            }
+          }, 1500);
+          botTurnTimers.push(tid);
+        }
+        if (isRemoteMode) renderPhoneRemote();
+        return;
+      }
+
       if (settings.turnMode === 'instant') {
         if (!isRemoteMode) setTimeout(() => nextTurn(false), 220);
         return;
@@ -2593,7 +3849,6 @@
         return;
       }
 
-      const cur = match.players[match.currentPlayerIndex];
       const sec = getPlayerPullSeconds(cur);
       const baseDur = sec * 1000;
       shieldDurationMs = overrideDurMs && overrideDurMs > 0 ? overrideDurMs : baseDur;
@@ -2620,6 +3875,7 @@
 
     function nextTurn(fromAutoTimer = false) {
       if (match.phase === 'finished') return;
+      cancelBotTurn();
       const isAuto = fromAutoTimer === true;
       clearShield();
       match.history = [...match.history.slice(-25), cloneSnap(match)];
@@ -2646,10 +3902,13 @@
       if (shouldPlaySound()) sfx.turn();
       renderAll();
       if (!isRemoteMode) showTurnReadyBanner();
+      scheduleBotTurnIfNeeded();
+      setTimeout(maybeShowFirstTimeRules, 220);
     }
 
     function undo() {
       if (!match.history.length && match.phase !== 'pull_darts') return;
+      cancelBotTurn();
       clearShield();
       hideTurnReadyBanner();
       if (match.history.length) {
@@ -2746,6 +4005,66 @@
       return { nums, reqMult };
     }
 
+    function renderCoachStackHTML() {
+      if (!settings.strategyMode && !settings.dojoCoach) return '';
+      const cur = match.players[match.currentPlayerIndex];
+      if (!cur) return '';
+      let html = '';
+
+      if (settings.strategyMode) {
+        const strat = getCricketStrategy(match, match.currentPlayerIndex);
+        if (strat) {
+          const badge = strat.targetVal === 25
+            ? (strat.preferredMult >= 2 ? 'DBULL' : 'BULL')
+            : `${strat.preferredMult === 3 ? 'T' : strat.preferredMult === 2 ? 'D' : 'S'}${strat.targetVal}`;
+          html += `<div class="strategy-callout">
+            <span class="strategy-badge">AIM ${badge}</span>
+            <div class="strategy-copy">
+              <div class="strategy-head">${esc(strat.headline)}</div>
+              <div class="strategy-reason">${esc(strat.reason)}</div>
+            </div>
+          </div>`;
+        } else {
+          const active = getActiveTargetNums(match);
+          const hint = getPrompt(match);
+          const tgt = active.nums.size ? `#${[...active.nums][0]}` : '20';
+          html += `<div class="strategy-callout">
+            <span class="strategy-badge">AIM ${tgt}</span>
+            <div class="strategy-copy">
+              <div class="strategy-head">Optimal Target Focus</div>
+              <div class="strategy-reason">${esc(hint || 'Keep steady tempo on your primary scoring bed.')}</div>
+            </div>
+          </div>`;
+        }
+      }
+
+      if (settings.dojoCoach) {
+        if (cur.isBot) {
+          html += `<div class="dojo-coach-box">
+            <div class="dojo-portrait">${senseiCricketSVG()}</div>
+            <div class="dojo-text-wrap">
+              <div class="dojo-speaker"><span>Sensei Cricket · Dojo Coach</span><span>Bot Turn</span></div>
+              <div class="dojo-tip-text">Watch ${esc(cur.name)}'s shot selection and breathe steadily — your turn is up next!</div>
+            </div>
+          </div>`;
+        } else {
+          const strat = getCricketStrategy(match, match.currentPlayerIndex);
+          const active = getActiveTargetNums(match);
+          const targetVal = strat ? strat.targetVal : (active.nums.size ? [...active.nums][0] : 20);
+          const analysis = analyzeAimPatterns(playerThrowLog[cur.name] || [], targetVal);
+          html += `<div class="dojo-coach-box">
+            <div class="dojo-portrait">${senseiCricketSVG()}</div>
+            <div class="dojo-text-wrap">
+              <div class="dojo-speaker"><span>Sensei Cricket · Dojo Coach</span><span>${esc(analysis.title)}</span></div>
+              <div class="dojo-tip-text">${esc(analysis.tip)}</div>
+            </div>
+          </div>`;
+        }
+      }
+
+      return html ? `<div class="coach-stack">${html}</div>` : '';
+    }
+
     function renderLiveDartboardSVG(svgId = 'live-dartboard-svg') {
       const cx = 210, cy = 210;
       const def = getGameDef(match.gameId);
@@ -2753,6 +4072,7 @@
       const flight = PLAYER_FLIGHTS[match.currentPlayerIndex % PLAYER_FLIGHTS.length];
       const isCricket = def.layout === 'cricket';
       const targetInfo = getActiveTargetNums(match);
+      const strat = (settings.strategyMode && cur && !cur.isBot) ? getCricketStrategy(match, match.currentPlayerIndex) : null;
 
       // Map of hit segments this turn: key = "val-mult"
       const hitMap = new Map();
@@ -2767,11 +4087,20 @@
         return `M ${(cx + r2 * Math.cos(rad(a1))).toFixed(1)} ${(cy + r2 * Math.sin(rad(a1))).toFixed(1)} A ${r2} ${r2} 0 0 1 ${(cx + r2 * Math.cos(rad(a2))).toFixed(1)} ${(cy + r2 * Math.sin(rad(a2))).toFixed(1)} L ${(cx + r1 * Math.cos(rad(a2))).toFixed(1)} ${(cy + r1 * Math.sin(rad(a2))).toFixed(1)} A ${r1} ${r1} 0 0 0 ${(cx + r1 * Math.cos(rad(a1))).toFixed(1)} ${(cy + r1 * Math.sin(rad(a1))).toFixed(1)} Z`;
       };
 
+      const isStratSeg = (val, mult) => {
+        if (!strat || strat.targetVal !== val) return false;
+        if (val === 25) return strat.preferredMult === 2 ? mult === 2 : true;
+        return strat.preferredMult === mult;
+      };
+
       const styleSeg = (val, mult, baseFill) => {
         const isHit = hitMap.has(`${val}-${mult}`);
         if (isHit) {
           const hitFill = val === 25 ? '#F5C443' : (mult === 3 ? '#F0C44A' : mult === 2 ? flight.light : flight.glow);
           return `fill="${hitFill}" stroke="#FFF6D6" stroke-width="2.1"`;
+        }
+        if (isStratSeg(val, mult)) {
+          return `fill="#3FA892" stroke="#99FFE6" stroke-width="2.4"`;
         }
         if (isCricket && CRICKET_TARGETS.includes(val)) {
           const dead = match.players.every(pl => pl.marks[val] >= 3);
@@ -2799,20 +4128,35 @@
         const sf = ev ? '#1E2120' : '#E8DEC3';
         const rf = ev ? '#A8382B' : '#2F6A43';
         parts.push(`<path d="${arc(25, 94, a1, a2)}" ${styleSeg(n, 1, sf)} class="live-seg" data-val="${n}" data-mult="1"/>`);
-        parts.push(`<path d="${arc(94, 111, a1, a2)}" ${styleSeg(n, 3, rf)} class="live-seg" data-val="${n}" data-mult="3"/>`);
-        parts.push(`<path d="${arc(111, 152, a1, a2)}" ${styleSeg(n, 1, sf)} class="live-seg" data-val="${n}" data-mult="1"/>`);
-        parts.push(`<path d="${arc(152, 169, a1, a2)}" ${styleSeg(n, 2, rf)} class="live-seg" data-val="${n}" data-mult="2"/>`);
+        parts.push(`<path d="${arc(94, 111, a1, a2)}" ${styleSeg(n, 3, rf)} class="live-seg ${isStratSeg(n, 3) ? 'strategy-ring-glow' : ''}" data-val="${n}" data-mult="3"/>`);
+        parts.push(`<path d="${arc(111, 152, a1, a2)}" ${styleSeg(n, 1, sf)} class="live-seg ${isStratSeg(n, 1) ? 'strategy-ring-glow' : ''}" data-val="${n}" data-mult="1"/>`);
+        parts.push(`<path d="${arc(152, 169, a1, a2)}" ${styleSeg(n, 2, rf)} class="live-seg ${isStratSeg(n, 2) ? 'strategy-ring-glow' : ''}" data-val="${n}" data-mult="2"/>`);
 
         const mr = ((i * 18 - 90) * Math.PI) / 180;
         const hitThisNum = match.turnDarts.some(d => d.value === n);
+        const isStratNum = strat && strat.targetVal === n;
         const cricketOpen = isCricket && CRICKET_TARGETS.includes(n) && !match.players.every(pl => pl.marks[n] >= 3);
         const deadNum = isCricket && CRICKET_TARGETS.includes(n) && match.players.every(pl => pl.marks[n] >= 3);
-        const numFill = hitThisNum ? '#FFF0A8' : (targetInfo.nums.has(n) || cricketOpen ? '#E5C972' : (deadNum ? 'rgba(226,221,206,0.28)' : '#EFE7D4'));
+        const numFill = isStratNum ? '#99FFE6' : (hitThisNum ? '#FFF0A8' : (targetInfo.nums.has(n) || cricketOpen ? '#E5C972' : (deadNum ? 'rgba(226,221,206,0.28)' : '#EFE7D4')));
         parts.push(`<text x="${(cx + 186 * Math.cos(mr)).toFixed(1)}" y="${(cy + 186 * Math.sin(mr)).toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="${numFill}" font-family="'Oswald',sans-serif" font-size="16" font-weight="700" pointer-events="none">${n}</text>`);
       });
 
-      parts.push(`<circle cx="${cx}" cy="${cy}" r="25" ${styleSeg(25, 1, '#2F6A43')} class="live-seg" data-val="25" data-mult="1"/>`);
-      parts.push(`<circle cx="${cx}" cy="${cy}" r="11" ${styleSeg(25, 2, '#A8382B')} class="live-seg" data-val="25" data-mult="2"/>`);
+      parts.push(`<circle cx="${cx}" cy="${cy}" r="25" ${styleSeg(25, 1, '#2F6A43')} class="live-seg ${isStratSeg(25, 1) ? 'strategy-ring-glow' : ''}" data-val="25" data-mult="1"/>`);
+      parts.push(`<circle cx="${cx}" cy="${cy}" r="11" ${styleSeg(25, 2, '#A8382B')} class="live-seg ${isStratSeg(25, 2) ? 'strategy-ring-glow' : ''}" data-val="25" data-mult="2"/>`);
+
+      // Optional Sensei Dojo grouping crosshair showing player's recent weighted landing average
+      if (settings.dojoCoach && cur && !cur.isBot) {
+        const coachTarget = strat ? strat.targetVal : (targetInfo.nums.size ? [...targetInfo.nums][0] : 20);
+        const analysis = analyzeAimPatterns(playerThrowLog[cur.name] || [], coachTarget);
+        if (analysis && analysis.centroid) {
+          const gx = analysis.centroid.x, gy = analysis.centroid.y;
+          parts.push(`<g pointer-events="none" opacity="0.88">
+            <circle cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" r="10" fill="none" stroke="#F4D378" stroke-width="1.8" stroke-dasharray="3 2"/>
+            <line x1="${(gx-14).toFixed(1)}" y1="${gy.toFixed(1)}" x2="${(gx+14).toFixed(1)}" y2="${gy.toFixed(1)}" stroke="#F4D378" stroke-width="1.3"/>
+            <line x1="${gx.toFixed(1)}" y1="${(gy-14).toFixed(1)}" x2="${gx.toFixed(1)}" y2="${(gy+14).toFixed(1)}" stroke="#F4D378" stroke-width="1.3"/>
+          </g>`);
+        }
+      }
 
       // Stick animated darts into exact hit coordinates!
       const dupCounts = {};
@@ -2823,10 +4167,18 @@
 
         let px = cx, py = cy;
         if (!d.value || !d.mult) {
-          const missAngles = [-38, 142, 222];
-          const rad = ((missAngles[idx % 3] - 90) * Math.PI) / 180;
-          px = cx + 185 * Math.cos(rad);
-          py = cy + 185 * Math.sin(rad);
+          if (typeof d.tapX === 'number' && typeof d.tapY === 'number') {
+            px = d.tapX;
+            py = d.tapY;
+          } else {
+            const missAngles = [-38, 142, 222];
+            const rad = ((missAngles[idx % 3] - 90) * Math.PI) / 180;
+            px = cx + 185 * Math.cos(rad);
+            py = cy + 185 * Math.sin(rad);
+          }
+        } else if (typeof d.tapX === 'number' && typeof d.tapY === 'number' && cur && cur.isBot) {
+          px = d.tapX;
+          py = d.tapY;
         } else if (d.value === 25) {
           const r = d.mult >= 2 ? (dupIdx === 0 ? 0 : 5) : 18;
           const ang = (dupIdx * 115 - 35) * Math.PI / 180;
@@ -2847,7 +4199,6 @@
           parts.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="6" class="dart-impact-ring"/>`);
         }
 
-        // Angled 3D-style dart pin with shadow, brass barrel, and player-colored flight fins
         parts.push(`<g class="${isNewest ? 'dart-pin-new' : ''}" pointer-events="none">
           <line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${(px + 22).toFixed(1)}" y2="${(py + 10).toFixed(1)}" stroke="rgba(0,0,0,0.48)" stroke-width="3.6" stroke-linecap="round"/>
           <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.2" fill="#0B0D0C" stroke="#FFF4D2" stroke-width="1"/>
@@ -2870,6 +4221,7 @@
 
       const stage = document.getElementById('scoreboard-stage'), pls = match.players;
       const view = settings.viewMode;
+      const botTag = (p) => p.isBot ? '<span class="bot-pill">BOT</span>' : '';
 
       function renderClassicScoringHTML(showFlightDots = false) {
         if (def.layout !== 'cricket') {
@@ -2878,7 +4230,7 @@
             const pill = playerContextPill(p);
             const dot = showFlightDots ? `<span class="flight-dot" style="background:${PLAYER_FLIGHTS[i % PLAYER_FLIGHTS.length].main};"></span>` : '';
             return `<div class="big-score-col ${act?'active':'inactive'} ${p.eliminated?'eliminated':''}">
-              <div class="big-score-name">${dot}${esc(p.name)}</div>
+              <div class="big-score-name">${dot}${esc(p.name)}${botTag(p)}</div>
               ${chalkUnderline()}
               <div class="big-score-num">${playerDisplayScore(p)}</div>
               <div class="big-score-sub">${p.dartsThrown} darts · Best ${p.bestTurn}</div>
@@ -2895,7 +4247,7 @@
         const phead = (p, i) => {
           const dot = showFlightDots ? `<span class="flight-dot" style="background:${PLAYER_FLIGHTS[i % PLAYER_FLIGHTS.length].main};"></span>` : '';
           return `<div class="cricket-player-col ${i===match.currentPlayerIndex?'active':'inactive'}">
-            <div class="cricket-player-name">${dot}${esc(p.name)}</div>
+            <div class="cricket-player-name">${dot}${esc(p.name)}${botTag(p)}</div>
             ${chalkUnderline()}
             <div class="cricket-player-score">${playerDisplayScore(p)}</div>
           </div>`;
@@ -2930,12 +4282,13 @@
         const cur = pls[match.currentPlayerIndex];
         const caption = lastDart
           ? `${cur.name}: ${lastDart.shortLabel} (+${lastDart.points})`
-          : `${cur.name} · Tap board or throw dart`;
+          : (cur.isBot ? `${cur.name} is lining up...` : `${cur.name} · Tap board or throw dart`);
 
         stage.innerHTML = `<div class="board-view-layout">
           <div class="board-view-canvas">
             ${renderLiveDartboardSVG()}
             <div class="bv-board-caption">${esc(caption)}</div>
+            ${renderCoachStackHTML()}
           </div>
           <div class="board-view-side">${renderClassicScoringHTML(true)}</div>
         </div>`;
@@ -2944,7 +4297,7 @@
         if (liveSvg) {
           liveSvg.onclick = (e) => {
             const seg = e.target.closest('.live-seg');
-            if (seg) handleDart(+seg.dataset.val, +seg.dataset.mult);
+            if (seg) handleDart(+seg.dataset.val, +seg.dataset.mult, getBoardTapCoords(liveSvg, e));
           };
         }
         renderTurnDock();
@@ -3067,8 +4420,16 @@
           if (!d) return `<div class="dart-pip"><span>—</span></div>`;
           return `<div class="dart-pip filled ${d.value===25?'is-bull':''}" data-u="${i}" title="Tap to undo"><span>${d.shortLabel}</span><span class="dart-pip-sub">${d.points}</span></div>`;
         }).join('')}</div>
+        <div class="dock-quick-actions" aria-label="Quick Turn Controls">
+          <button id="dock-btn-undo" class="dock-mini-btn" type="button" title="Undo last action (Z)">Undo</button>
+          <button id="dock-btn-miss" class="dock-mini-btn" type="button" title="Log miss (M)">Miss</button>
+          <button id="dock-btn-next" class="dock-mini-btn accent" type="button" title="Next turn (Space)">Next</button>
+        </div>
       </div>`;
       dock.querySelectorAll('[data-u]').forEach(el => (el.onclick = undo));
+      document.getElementById('dock-btn-undo').onclick = undo;
+      document.getElementById('dock-btn-miss').onclick = () => handleDart(0, 0);
+      document.getElementById('dock-btn-next').onclick = () => nextTurn(false);
       if (!isRemoteMode && match.phase === 'playing' && match.turnDarts.length === 0) showTurnReadyBanner();
       else hideTurnReadyBanner();
       if (isRemoteMode) renderPhoneRemote();
@@ -3132,6 +4493,7 @@
         <div class="rm-board-wrap">
           ${renderLiveDartboardSVG('remote-dartboard-svg')}
           <div class="rm-feedback">${esc(lastRemoteFeedback)}</div>
+          ${renderCoachStackHTML()}
         </div>
 
         <div class="rm-primary-actions">
@@ -3155,6 +4517,18 @@
           <button id="rm-players" class="ui-btn">Players</button>
           <button id="rm-restart" class="ui-btn ui-btn-accent">New Game</button>
         </div>
+
+        <div class="rm-tool-row">
+          <button id="rm-bot" class="ui-btn">Solo vs. Bot</button>
+          <button id="rm-rules" class="ui-btn">Rules</button>
+          <button id="rm-saves" class="ui-btn">Saves</button>
+        </div>
+
+        <div class="rm-tool-row">
+          <button id="rm-strategy" class="ui-btn ${settings.strategyMode ? 'ui-btn-accent' : ''}">${settings.strategyMode ? 'Strategy: On' : 'Strategy'}</button>
+          <button id="rm-dojo" class="ui-btn ${settings.dojoCoach ? 'ui-btn-accent' : ''}">${settings.dojoCoach ? 'Dojo: On' : 'Dojo Coach'}</button>
+          <button id="rm-history" class="ui-btn">History</button>
+        </div>
       `;
 
       document.getElementById('rm-exit-btn').onclick = () => setRemoteMode(false);
@@ -3168,6 +4542,12 @@
 
       document.getElementById('rm-games').onclick = openGames;
       document.getElementById('rm-players').onclick = () => { renderPlayersList(); openModal('modal-players'); };
+      document.getElementById('rm-bot').onclick = openBotModal;
+      document.getElementById('rm-rules').onclick = () => openRulesModal(match.gameId);
+      document.getElementById('rm-saves').onclick = () => openSavesModal('saved');
+      document.getElementById('rm-history').onclick = () => openHistoryModal('ALL');
+      document.getElementById('rm-strategy').onclick = () => toggleCoachSetting('strategyMode');
+      document.getElementById('rm-dojo').onclick = () => toggleCoachSetting('dojoCoach');
       document.getElementById('rm-restart').onclick = () => {
         startFreshMatch(match.gameId, match.variantId, {
           broadcast: true,
@@ -3187,7 +4567,7 @@
       if (rSvg) {
         rSvg.onclick = (e) => {
           const seg = e.target.closest('.live-seg');
-          if (seg) handleDart(+seg.dataset.val, +seg.dataset.mult);
+          if (seg) handleDart(+seg.dataset.val, +seg.dataset.mult, getBoardTapCoords(rSvg, e));
         };
       }
     }
@@ -3332,6 +4712,381 @@
       openModal('modal-victory');
     }
 
+    function openSavesModal(activeTab = 'saved') {
+      const body = document.getElementById('modal-saves-body');
+      const def = getGameDef(match.gameId);
+      const isCricket = def.layout === 'cricket';
+
+      const renderSavedTab = () => {
+        const listHtml = savedGames.length ? savedGames.map(sv => {
+          const dt = new Date(sv.savedAt || Date.now());
+          const tStr = dt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+          return `<div class="save-card">
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:700;font-size:0.88rem;color:var(--chalk-white);">${esc(sv.gameName)} · Rd ${sv.round || 1}</div>
+              <div class="save-card-meta">${esc(sv.reason || 'Saved')} · ${esc(tStr)}</div>
+              <div class="save-card-summary">${esc(sv.summary || '')}</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-shrink:0;">
+              <button class="ui-btn ui-btn-accent btn-restore-save" data-id="${esc(sv.id)}" style="padding:7px 11px;">Restore</button>
+              <button class="ui-btn btn-del-save" data-id="${esc(sv.id)}" style="padding:7px 9px;" title="Delete save">×</button>
+            </div>
+          </div>`;
+        }).join('') : `<p style="font-size:0.84rem;color:var(--chalk-muted);line-height:1.45;">No saved games yet. Games automatically save whenever you hit <strong>New Game</strong>, <strong>Switch Game</strong>, or finish a match — or tap <strong>Save Current Game</strong> above anytime.</p>`;
+
+        return `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;margin-bottom:12px;border-radius:9px;background:rgba(229,201,114,0.1);border:1px solid rgba(229,201,114,0.38);">
+            <div style="min-width:0;">
+              <div style="font-weight:700;font-size:0.86rem;color:var(--chalk-yellow);">Save Current Match Snapshot</div>
+              <div style="font-size:0.74rem;color:var(--chalk-soft);">${esc(def.name)} · Rd ${match.round} · ${esc(buildMatchSummary(match))}</div>
+            </div>
+            <button id="btn-save-now" class="ui-btn ui-btn-accent" style="white-space:nowrap;">Save Now</button>
+          </div>
+          <div id="saves-list-wrap">${listHtml}</div>
+        `;
+      };
+
+      const draft = cloneSnap(match);
+      const renderRebuildTab = () => {
+        const markGlyph = (m) => m >= 3 ? '⊗' : m === 2 ? 'X' : m === 1 ? '/' : '·';
+        return `
+          <p style="font-size:0.78rem;color:var(--chalk-muted);margin:0 0 10px;line-height:1.4;">
+            Accidentally reset or need to match the physical board? Edit any score, Cricket mark, round, or active player below and apply live to both iPad &amp; Phone.
+          </p>
+          <div style="display:flex;gap:10px;margin-bottom:12px;align-items:center;flex-wrap:wrap;">
+            <label style="font-size:0.78rem;color:var(--chalk-soft);display:flex;align-items:center;gap:6px;">
+              Round:
+              <input id="rb-round" type="number" class="ui-input" min="1" max="99" value="${draft.round}" style="width:68px;padding:5px 8px;" />
+            </label>
+            <label style="font-size:0.78rem;color:var(--chalk-soft);display:flex;align-items:center;gap:6px;flex:1;min-width:150px;">
+              Active Turn:
+              <select id="rb-turn" class="ui-select" style="padding:5px 8px;">
+                ${draft.players.map((p, i) => `<option value="${i}" ${i===draft.currentPlayerIndex?'selected':''}>${esc(p.name)}</option>`).join('')}
+              </select>
+            </label>
+          </div>
+          ${draft.players.map((p, pi) => `
+            <div class="rebuild-player-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <strong style="font-size:0.94rem;">${esc(p.name)}</strong>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span style="font-size:0.74rem;color:var(--chalk-muted);">Score:</span>
+                  <button type="button" class="ui-btn rb-score-step" data-pi="${pi}" data-delta="-10" style="padding:4px 8px;">-10</button>
+                  <input type="number" class="ui-input rb-score-inp" data-pi="${pi}" value="${p.score}" style="width:74px;padding:5px 8px;text-align:center;" />
+                  <button type="button" class="ui-btn rb-score-step" data-pi="${pi}" data-delta="10" style="padding:4px 8px;">+10</button>
+                </div>
+              </div>
+              ${isCricket ? `
+                <div class="rebuild-marks-grid">
+                  ${CRICKET_TARGETS.map(t => {
+                    const cnt = (p.marks && p.marks[t]) || 0;
+                    return `<button type="button" class="rebuild-mark-btn ${cnt>=3?'closed':''}" data-pi="${pi}" data-t="${t}">
+                      <span style="font-size:0.66rem;opacity:0.78;">${t===25?'BULL':t}</span>
+                      <span style="font-size:0.92rem;font-weight:700;">${markGlyph(cnt)}</span>
+                    </button>`;
+                  }).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `).join('')}
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+            <button class="ui-btn" data-close-modals>Cancel</button>
+            <button id="btn-apply-rebuild" class="ui-btn ui-btn-accent">Apply to Live Game</button>
+          </div>
+        `;
+      };
+
+      const render = (tab) => {
+        body.innerHTML = `
+          <div class="modal-tabs">
+            <button class="modal-tab-btn ${tab==='saved'?'active':''}" data-stab="saved">Saved Games (${savedGames.length})</button>
+            <button class="modal-tab-btn ${tab==='rebuild'?'active':''}" data-stab="rebuild">Quick Rebuild</button>
+          </div>
+          ${tab === 'saved' ? renderSavedTab() : renderRebuildTab()}
+        `;
+        body.querySelectorAll('[data-stab]').forEach(b => b.onclick = () => render(b.dataset.stab));
+        body.querySelectorAll('[data-close-modals]').forEach(b => b.onclick = closeModals);
+
+        if (tab === 'saved') {
+          const saveNowBtn = document.getElementById('btn-save-now');
+          if (saveNowBtn) saveNowBtn.onclick = () => { saveGameSnapshot('Manual Save'); render('saved'); };
+          body.querySelectorAll('.btn-restore-save').forEach(btn => btn.onclick = () => {
+            const sv = savedGames.find(s => s.id === btn.dataset.id);
+            if (sv) restoreSavedGame(sv);
+          });
+          body.querySelectorAll('.btn-del-save').forEach(btn => btn.onclick = () => {
+            const id = btn.dataset.id;
+            savedGames = savedGames.filter(s => s.id !== id);
+            persist();
+            if (isHostedHttp()) fetch(`/api/saves?id=${encodeURIComponent(id)}`, { method: 'DELETE' }).catch(() => {});
+            render('saved');
+          });
+        } else {
+          document.getElementById('rb-round').onchange = (e) => { draft.round = Math.max(1, Math.round(Number(e.target.value) || 1)); };
+          document.getElementById('rb-turn').onchange = (e) => { draft.currentPlayerIndex = Number(e.target.value) || 0; };
+          body.querySelectorAll('.rb-score-inp').forEach(inp => inp.onchange = () => {
+            const pi = Number(inp.dataset.pi);
+            draft.players[pi].score = Math.max(0, Math.round(Number(inp.value) || 0));
+          });
+          body.querySelectorAll('.rb-score-step').forEach(btn => btn.onclick = () => {
+            const pi = Number(btn.dataset.pi), d = Number(btn.dataset.delta);
+            draft.players[pi].score = Math.max(0, (draft.players[pi].score || 0) + d);
+            render('rebuild');
+          });
+          body.querySelectorAll('.rebuild-mark-btn').forEach(btn => btn.onclick = () => {
+            const pi = Number(btn.dataset.pi), t = Number(btn.dataset.t);
+            if (!draft.players[pi].marks) draft.players[pi].marks = {20:0,19:0,18:0,17:0,16:0,15:0,25:0};
+            draft.players[pi].marks[t] = ((draft.players[pi].marks[t] || 0) + 1) % 4;
+            draft.players[pi].totalMarks = CRICKET_TARGETS.reduce((s, k) => s + (draft.players[pi].marks[k] || 0), 0);
+            render('rebuild');
+          });
+          document.getElementById('btn-apply-rebuild').onclick = () => {
+            autoSaveCurrentMatchIfActive('Auto-saved before Quick Rebuild');
+            hideStinger(); clearShield(); hideTurnReadyBanner(); closeModals(); closeDrawers();
+            lastVictory = null;
+            draft.phase = 'playing';
+            draft.winnerIndex = null;
+            draft.winReason = '';
+            draft.turnDarts = [];
+            match = { ...JSON.parse(JSON.stringify(draft)), history: [cloneSnap(match)] };
+            lastRemoteFeedback = `Rebuilt ${def.name} (Rd ${match.round}) on TV`;
+            broadcastAction({ action: 'restore_game', stateSnapshot: buildLiveStateSnapshot() });
+            renderAll();
+          };
+        }
+      };
+
+      render(activeTab);
+      openModal('modal-saves');
+      if (isHostedHttp()) {
+        fetch(`/api/saves?_t=${Date.now()}`, { cache: 'no-store' })
+          .then(r => r.ok ? r.json() : null)
+          .then(d => {
+            if (d && d.ok && Array.isArray(d.saves)) {
+              savedGames = d.saves;
+              persist();
+              if (document.getElementById('modal-saves').classList.contains('open') && activeTab === 'saved') {
+                render('saved');
+              }
+            }
+          }).catch(() => {});
+      }
+    }
+
+    function openHistoryModal(filterPlayer = 'ALL') {
+      const body = document.getElementById('modal-history-body');
+      const render = (selectedName) => {
+        const statsMap = new Map();
+        roster.forEach(p => {
+          statsMap.set(p.name, { name: p.name, games: 0, wins: 0, darts: 0, bestTurn: 0, bulls: 0, triples: 0 });
+        });
+        matchHistory.forEach(mh => {
+          (mh.players || []).forEach(pl => {
+            if (!statsMap.has(pl.name)) {
+              statsMap.set(pl.name, { name: pl.name, games: 0, wins: 0, darts: 0, bestTurn: 0, bulls: 0, triples: 0 });
+            }
+            const s = statsMap.get(pl.name);
+            s.games += 1;
+            if (pl.won) s.wins += 1;
+            s.darts += pl.dartsThrown || 0;
+            if ((pl.bestTurn || 0) > s.bestTurn) s.bestTurn = pl.bestTurn || 0;
+            s.bulls += pl.bulls || 0;
+            s.triples += pl.triples || 0;
+          });
+        });
+
+        const statList = [...statsMap.values()].sort((a, b) => b.wins - a.wins || b.games - a.games);
+        const filteredMatches = selectedName === 'ALL'
+          ? matchHistory
+          : matchHistory.filter(m => (m.players || []).some(p => p.name === selectedName));
+
+        const cardsHtml = statList.map(s => {
+          const pct = s.games > 0 ? Math.round((s.wins / s.games) * 100) : 0;
+          return `<div class="history-player-card ${selectedName===s.name?'selected':''}" data-hplayer="${esc(s.name)}" style="cursor:pointer;">
+            <div style="font-weight:700;font-size:0.92rem;color:var(--chalk-yellow);">${esc(s.name)}</div>
+            <div class="history-stat-line"><span>Wins / Games</span><strong>${s.wins} / ${s.games} (${pct}%)</strong></div>
+            <div class="history-stat-line"><span>Best Turn</span><strong>${s.bestTurn} pts</strong></div>
+            <div class="history-stat-line"><span>Bulls / Triples</span><strong>${s.bulls} / ${s.triples}</strong></div>
+            <div class="history-stat-line"><span>Total Darts</span><strong>${s.darts}</strong></div>
+          </div>`;
+        }).join('');
+
+        const matchesHtml = filteredMatches.length ? filteredMatches.slice(0, 30).map(m => {
+          const dt = new Date(m.date || Date.now());
+          const dStr = dt.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ' · ' + dt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+          const pLine = (m.players || []).map(p => `${p.won ? '★ ' : ''}${p.name}: ${p.score} (${p.dartsThrown}d)`).join(' · ');
+          return `<div class="save-card" style="flex-direction:column;align-items:stretch;gap:3px;">
+            <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;">
+              <strong style="font-size:0.86rem;color:var(--chalk-white);">${esc(m.gameName)} <span style="font-weight:400;color:var(--chalk-muted);">· ${esc(m.variantLabel || '')}</span></strong>
+              <span style="font-size:0.7rem;color:var(--chalk-muted);">${esc(dStr)}</span>
+            </div>
+            <div style="font-size:0.78rem;color:var(--chalk-yellow);">Winner: ${esc(m.winnerName || '—')} ${m.winReason ? `· ${esc(m.winReason)}` : ''}</div>
+            <div style="font-size:0.74rem;color:var(--chalk-soft);">${esc(pLine)}</div>
+          </div>`;
+        }).join('') : `<p style="font-size:0.84rem;color:var(--chalk-muted);">No completed matches logged yet${selectedName !== 'ALL' ? ` for ${esc(selectedName)}` : ''}. Finish a game and every player's stats &amp; match log will appear here automatically.</p>`;
+
+        body.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+            <span class="drawer-section-label" style="margin:0;">Tap a Player to Filter</span>
+            ${selectedName !== 'ALL' ? '<button id="btn-hist-all" class="ui-btn" style="padding:4px 9px;font-size:0.72rem;">Show All Players</button>' : ''}
+          </div>
+          <div class="history-player-grid">${cardsHtml}</div>
+          <div class="drawer-section-label">Recent Matches (${filteredMatches.length})</div>
+          <div>${matchesHtml}</div>
+        `;
+        body.querySelectorAll('[data-hplayer]').forEach(el => el.onclick = () => {
+          const nm = el.dataset.hplayer;
+          render(selectedName === nm ? 'ALL' : nm);
+        });
+        const allBtn = document.getElementById('btn-hist-all');
+        if (allBtn) allBtn.onclick = () => render('ALL');
+      };
+
+      render(filterPlayer);
+      openModal('modal-history');
+      if (isHostedHttp()) {
+        fetch(`/api/history?_t=${Date.now()}`, { cache: 'no-store' })
+          .then(r => r.ok ? r.json() : null)
+          .then(d => {
+            if (d && d.ok && Array.isArray(d.history)) {
+              matchHistory = d.history;
+              persist();
+              if (document.getElementById('modal-history').classList.contains('open')) render(filterPlayer);
+            }
+          }).catch(() => {});
+      }
+    }
+
+    function syncCoachToggles() {
+      const sBtn = document.getElementById('toggle-strategy-mode');
+      const dBtn = document.getElementById('toggle-dojo-mode');
+      if (sBtn) {
+        sBtn.classList.toggle('active', !!settings.strategyMode);
+        sBtn.textContent = settings.strategyMode ? 'Strategy: On' : 'Strategy: Off';
+      }
+      if (dBtn) {
+        dBtn.classList.toggle('active', !!settings.dojoCoach);
+        dBtn.textContent = settings.dojoCoach ? 'Dojo Coach: On' : 'Dojo Coach: Off';
+      }
+    }
+
+    function toggleCoachSetting(key, broadcast = true) {
+      settings[key] = !settings[key];
+      persist();
+      syncCoachToggles();
+      if (broadcast) {
+        broadcastAction({
+          action: 'set_coach',
+          payload: { strategyMode: settings.strategyMode, dojoCoach: settings.dojoCoach }
+        });
+      }
+      renderAll();
+    }
+
+    function openBotModal() {
+      const body = document.getElementById('modal-bot-body');
+      const humanRoster = roster.filter(p => !p.isBot);
+      let chosenHumanId = (humanRoster.find(p => activePlayerIds.includes(p.id)) || humanRoster[0] || roster[0]).id;
+      let chosenDiff = 'casual';
+      let chosenGame = match.gameId || 'cricket';
+
+      const render = () => {
+        body.innerHTML = `
+          <p style="font-size:0.82rem;color:var(--chalk-muted);margin:0 0 12px;line-height:1.45;">
+            Challenge an AI DartBot with realistic soft-tip throw scatter! The bot aims using real Cricket strategy and throws visibly onto the dartboard.
+          </p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+            <div>
+              <div class="drawer-section-label">Your Player</div>
+              <select id="bot-human-sel" class="ui-select">
+                ${humanRoster.map(p => `<option value="${esc(p.id)}" ${p.id===chosenHumanId?'selected':''}>${esc(p.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <div class="drawer-section-label">Game</div>
+              <select id="bot-game-sel" class="ui-select">
+                ${GAME_CATALOG.map(g => `<option value="${esc(g.id)}" ${g.id===chosenGame?'selected':''}>${esc(g.name)} (${g.code})</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="drawer-section-label">Bot Difficulty</div>
+          <div class="bot-diff-grid">
+            ${Object.values(BOT_PROFILES).map(bp => `
+              <button type="button" class="bot-diff-btn ${chosenDiff===bp.id?'active':''}" data-bdiff="${bp.id}">
+                <span class="bot-diff-title">${esc(bp.name)} · ${esc(bp.label)}</span>
+                <span class="bot-diff-sub">${esc(bp.desc)}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;">
+            <button class="ui-btn" data-close-modals>Cancel</button>
+            <button id="btn-start-vs-bot" class="ui-btn ui-btn-accent">Start Match vs. Bot</button>
+          </div>
+        `;
+        body.querySelectorAll('[data-close-modals]').forEach(b => b.onclick = closeModals);
+        document.getElementById('bot-human-sel').onchange = (e) => { chosenHumanId = e.target.value; };
+        document.getElementById('bot-game-sel').onchange = (e) => { chosenGame = e.target.value; };
+        body.querySelectorAll('[data-bdiff]').forEach(btn => btn.onclick = () => { chosenDiff = btn.dataset.bdiff; render(); });
+
+        document.getElementById('btn-start-vs-bot').onclick = () => {
+          const prof = BOT_PROFILES[chosenDiff] || BOT_PROFILES.casual;
+          const botId = `bot_${prof.id}`;
+          let botEntry = roster.find(p => p.id === botId);
+          if (!botEntry) {
+            botEntry = { id: botId, name: prof.name, pullSeconds: 15, isBot: true, botDifficulty: prof.id };
+            roster.push(botEntry);
+          } else {
+            botEntry.name = prof.name;
+            botEntry.isBot = true;
+            botEntry.botDifficulty = prof.id;
+          }
+          activePlayerIds = [chosenHumanId, botId];
+          persist();
+          const def = getGameDef(chosenGame);
+          const vId = (chosenGame === match.gameId && match.variantId) ? match.variantId : def.variants[0].id;
+          startFreshMatch(chosenGame, vId, {
+            broadcast: true,
+            feedback: `Solo ${def.name} vs ${prof.name} started!`
+          });
+        };
+      };
+
+      render();
+      openModal('modal-bot');
+    }
+
+    function openRulesModal(gameId = match.gameId, firstTimePlayerName = null) {
+      const def = getGameDef(gameId);
+      const r = GAME_RULES_DB[gameId] || {
+        objective: def.summary,
+        scoring: 'Follow the on-screen target prompt and scoreboard cues.',
+        winning: 'Highest score or first to complete the game targets wins.',
+        tip: 'Turn on Sensei Dojo Coach in the Menu for live aim tips!'
+      };
+      document.getElementById('modal-rules-title').textContent = `${def.name} (${def.code}) — Rules`;
+      const body = document.getElementById('modal-rules-body');
+      body.innerHTML = `
+        ${firstTimePlayerName ? `<div class="top3-banner" style="margin-bottom:12px;">First time playing ${esc(def.name)}, ${esc(firstTimePlayerName)}? Here is a quick guide!</div>` : ''}
+        <div class="rules-block"><strong>Objective:</strong> ${esc(r.objective)}</div>
+        <div class="rules-block"><strong>How to Score:</strong> ${esc(r.scoring)}</div>
+        <div class="rules-block"><strong>How to Win:</strong> ${esc(r.winning)}</div>
+        <div class="rules-tip-box"><strong>Quick Strategy Tip:</strong> ${esc(r.tip)}</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap;">
+          <label style="display:flex;align-items:center;gap:7px;font-size:0.78rem;color:var(--chalk-muted);cursor:pointer;">
+            <input type="checkbox" id="chk-auto-rules" ${settings.autoShowRules ? 'checked' : ''} />
+            Auto-show rules for first-time players
+          </label>
+          <button id="btn-rules-gotit" class="ui-btn ui-btn-accent">Got It — Let's Play</button>
+        </div>
+      `;
+      document.getElementById('chk-auto-rules').onchange = (e) => {
+        settings.autoShowRules = e.target.checked;
+        persist();
+      };
+      document.getElementById('btn-rules-gotit').onclick = closeModals;
+      openModal('modal-rules');
+    }
+
     // --- BOOTSTRAP ---
     function boot() {
       const slateUrl = generateWeatheredSlateDataURL();
@@ -3341,13 +5096,25 @@
       if (isRemoteMode) document.body.classList.add('remote-mode');
       buildBoard();
       setViewMode(settings.viewMode, false);
+      syncCoachToggles();
+      updateAudioUnlockPill();
+
+      // Auto-unlock Web Audio on the very first touch/click/keypress on iPad/TV
+      const autoUnlockAudio = () => {
+        if (!isRemoteMode && settings.soundEnabled && (!sfx.ctx || sfx.ctx.state !== 'running')) {
+          sfx.unlock(false);
+        }
+      };
+      ['touchstart', 'pointerdown', 'click', 'keydown'].forEach(ev => window.addEventListener(ev, autoUnlockAudio, { passive: true }));
 
       const wake = () => { document.body.classList.remove('idle-chrome'); clearTimeout(idleTimer); idleTimer = setTimeout(()=>document.body.classList.add('idle-chrome'), 5000); };
       ['mousemove','pointerdown','keydown'].forEach(ev => window.addEventListener(ev, wake, { passive:true }));
       wake();
 
+      document.getElementById('btn-unlock-sound').onclick = () => sfx.unlock(true);
       document.getElementById('btn-game-title').onclick = openGames;
       document.getElementById('btn-cycle-view').onclick = rotateViewMode;
+      document.getElementById('btn-open-rules').onclick = () => openRulesModal(match.gameId);
       document.getElementById('btn-open-menu').onclick = () => openDrawer('command-drawer', true);
       document.getElementById('btn-open-pad').onclick = () => {
         const pad = document.getElementById('throw-pad-drawer');
@@ -3364,8 +5131,15 @@
       document.getElementById('seg-view-spotlight').onclick = () => setViewMode('spotlight', true);
       document.getElementById('seg-view-board').onclick = () => setViewMode('board', true);
 
+      document.getElementById('toggle-strategy-mode').onclick = () => toggleCoachSetting('strategyMode');
+      document.getElementById('toggle-dojo-mode').onclick = () => toggleCoachSetting('dojoCoach');
+
+      document.getElementById('menu-bot').onclick = openBotModal;
+      document.getElementById('menu-rules').onclick = () => openRulesModal(match.gameId);
       document.getElementById('menu-games').onclick = openGames;
       document.getElementById('menu-players').onclick = () => { renderPlayersList(); openModal('modal-players'); };
+      document.getElementById('menu-saves').onclick = () => openSavesModal('saved');
+      document.getElementById('menu-history').onclick = () => openHistoryModal('ALL');
       document.getElementById('menu-hof').onclick = () => openHof();
       document.getElementById('menu-lights').onclick = () => {
         document.getElementById('chk-anim-enabled').checked = settings.animationsEnabled;
@@ -3389,7 +5163,23 @@
       };
       const snd = document.getElementById('menu-sound');
       snd.textContent = settings.soundEnabled ? 'Sound: On' : 'Sound: Off';
-      snd.onclick = () => { settings.soundEnabled = !settings.soundEnabled; persist(); snd.textContent = settings.soundEnabled ? 'Sound: On' : 'Sound: Off'; };
+      snd.onclick = () => {
+        settings.soundEnabled = !settings.soundEnabled;
+        persist();
+        snd.textContent = settings.soundEnabled ? 'Sound: On' : 'Sound: Off';
+        if (settings.soundEnabled) sfx.unlock(true);
+        else updateAudioUnlockPill();
+      };
+      document.getElementById('menu-test-sound').onclick = () => {
+        settings.soundEnabled = true;
+        persist();
+        snd.textContent = 'Sound: On';
+        sfx.unlock(false);
+        sfx.fanfare();
+      };
+      document.getElementById('menu-reload-app').onclick = () => {
+        window.location.reload();
+      };
       const ms = document.getElementById('turn-mode-select');
       const secInp = document.getElementById('inp-timer-seconds');
       const customBox = document.getElementById('timer-custom-box');
@@ -3439,6 +5229,7 @@
         roster.push(p); activePlayerIds.push(p.id); persist(); inp.value = ''; renderPlayersList();
       };
       document.getElementById('btn-apply-players').onclick = () => {
+        autoSaveCurrentMatchIfActive('Auto-saved before Player Change');
         hideStinger(); clearShield(); hideTurnReadyBanner(); closeModals(); closeDrawers();
         lastVictory = null;
         match = createMatch(match.gameId, match.variantId);
@@ -3501,11 +5292,17 @@
     function applyFullServerState(st, opts = {}) {
       if (!st || !st.match) return;
       if (opts.checkAge && st.updatedAt && Date.now() - st.updatedAt > 6 * 3600 * 1000) return;
-      const keepHistory = opts.keepHistory ? (match.history || []) : [];
+      let nextHistory = [];
+      if (opts.keepHistory === 'push') {
+        nextHistory = [...(match.history || []).slice(-25), cloneSnap(match)];
+      } else if (opts.keepHistory === true) {
+        nextHistory = match.history || [];
+      }
       const prevPhase = match.phase;
       const prevApplying = isApplyingRemote;
       isApplyingRemote = true;
       try {
+        cancelBotTurn();
         if (!opts.keepStinger) hideStinger();
         if (st.match.phase !== 'pull_darts') {
           clearShield();
@@ -3516,8 +5313,10 @@
         if (Array.isArray(st.activePlayerIds) && st.activePlayerIds.length) activePlayerIds = st.activePlayerIds;
         if (st.turnMode) settings.turnMode = st.turnMode;
         if (typeof st.pullSeconds === 'number') settings.pullSeconds = clampSeconds(st.pullSeconds);
+        if (typeof st.strategyMode === 'boolean') settings.strategyMode = st.strategyMode;
+        if (typeof st.dojoCoach === 'boolean') settings.dojoCoach = st.dojoCoach;
 
-        match = { ...JSON.parse(JSON.stringify(st.match)), history: keepHistory };
+        match = { ...JSON.parse(JSON.stringify(st.match)), history: nextHistory };
 
         if (match.phase === 'pull_darts') {
           const remMs = typeof st.shieldRemainingMs === 'number' && st.shieldRemainingMs > 0
@@ -3541,6 +5340,7 @@
 
         persist();
         syncTimerUI();
+        syncCoachToggles();
         if (st.viewMode && VIEW_ORDER.includes(st.viewMode) && settings.viewMode !== st.viewMode) {
           setViewMode(st.viewMode, false);
         } else {
@@ -3552,6 +5352,7 @@
       } finally {
         isApplyingRemote = prevApplying;
       }
+      scheduleBotTurnIfNeeded();
     }
 
     function applyRemoteEvent(ev) {
@@ -3559,9 +5360,9 @@
       const snap = ev.stateSnapshot && ev.stateSnapshot.match ? ev.stateSnapshot : null;
       isApplyingRemote = true;
       try {
-        if (ev.action === 'new_game' || ev.action === 'restart') {
+        if (ev.action === 'new_game' || ev.action === 'restart' || ev.action === 'restore_game') {
           if (snap) {
-            applyFullServerState(snap, { keepHistory: false });
+            applyFullServerState(snap, { keepHistory: ev.action === 'restore_game' ? 'push' : false });
           } else {
             applyFreshMatchPayload(
               ev.payload && ev.payload.gameId,
@@ -3570,14 +5371,14 @@
             );
           }
         } else if (typeof ev.value === 'number' && typeof ev.mult === 'number') {
-          // Run handleDart so TV plays SFX, bowling animations, and Alexa flash!
-          // If the local phase drifted into pull_darts while remote was playing, clear shield first.
           if (snap && match.phase === 'pull_darts' && snap.match.phase === 'playing') {
             clearShield();
             match.phase = 'playing';
           }
-          handleDart(ev.value, ev.mult);
-          // Reconcile if anything differed between iPad and Phone (keeps both 100% locked together)
+          const tapOpts = (typeof ev.tapX === 'number' && typeof ev.tapY === 'number')
+            ? { tapX: ev.tapX, tapY: ev.tapY }
+            : {};
+          handleDart(ev.value, ev.mult, tapOpts);
           if (snap && (
             match.currentPlayerIndex !== snap.match.currentPlayerIndex ||
             match.round !== snap.match.round ||
@@ -3587,7 +5388,6 @@
             applyFullServerState(snap, { keepHistory: true, keepStinger: true });
           }
         } else if (snap) {
-          // Authoritative full-state sync for next, undo, add_time, set_view, set_players, set_timer
           if (ev.action === 'next' && shouldPlaySound()) sfx.turn();
           if (ev.action === 'next' && snap.match.players[snap.match.currentPlayerIndex]) {
             lastRemoteFeedback = `${snap.match.players[snap.match.currentPlayerIndex].name}'s turn`;
@@ -3596,7 +5396,8 @@
           } else if (ev.action === 'add_time') {
             lastRemoteFeedback = 'Added +10s to timer';
           }
-          applyFullServerState(snap, { keepHistory: ev.action !== 'set_players' });
+          const histMode = ev.action === 'set_players' ? false : (ev.action === 'next' ? 'push' : true);
+          applyFullServerState(snap, { keepHistory: histMode });
         } else if (ev.action === 'next') {
           nextTurn(false);
         } else if (ev.action === 'undo') {
@@ -3643,8 +5444,29 @@
           }
         }).catch(() => {});
 
+      fetch(`/api/saves?_t=${Date.now()}`, { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (data && data.ok && Array.isArray(data.saves)) { savedGames = data.saves; persist(); }
+        }).catch(() => {});
+
+      fetch(`/api/history?_t=${Date.now()}`, { cache: 'no-store' })
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (data && data.ok && Array.isArray(data.history)) { matchHistory = data.history; persist(); }
+        }).catch(() => {});
+
       let lastSeq = null;
       let inFlight = false;
+      let pendingReload = false;
+
+      const maybeAutoRefreshApp = (serverVersion) => {
+        if (!serverVersion || serverVersion === CLIENT_APP_VERSION || pendingReload) return;
+        // Wait until no modal is open so we never interrupt typing/editing
+        if (document.querySelector('.modal-backdrop.open')) return;
+        pendingReload = true;
+        setTimeout(() => window.location.reload(), 300);
+      };
 
       const hydrateOnBoot = async () => {
         try {
@@ -3669,6 +5491,7 @@
           const res = await fetch(url, { cache: 'no-store' });
           if (!res.ok) return;
           const data = await res.json();
+          if (data.appVersion) maybeAutoRefreshApp(data.appVersion);
           if (lastSeq === null) {
             lastSeq = typeof data.seq === 'number' ? data.seq : 0;
             if (statusEl) statusEl.textContent = 'Live Sync Active · Phone, iPad & ESP32';
