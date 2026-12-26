@@ -1190,7 +1190,9 @@
     }
     .ui-btn:hover { background: var(--slate-well); }
     .ui-btn-solid { background: var(--chalk-white); color: #161A19; border-color: var(--chalk-white); }
+    .ui-btn-solid:hover { background: #ffffff; color: #161A19; }
     .ui-btn-accent { background: var(--chalk-yellow); color: #1A1508; border-color: var(--chalk-yellow); }
+    .ui-btn-accent:hover { background: #F0D685; color: #1A1508; }
     .ui-select, .ui-input {
       width: 100%; background: var(--slate-elevated); color: var(--chalk-white);
       border: 1px solid var(--chalk-rule-strong); border-radius: 7px; padding: 8px 10px; font-family: var(--font-ui); font-size: 0.84rem;
@@ -3103,8 +3105,8 @@
 
       shell.innerHTML = `
         <div class="rm-topbar">
-          <div class="rm-badge"><span class="rm-live-dot"></span>Phone Remote · ${esc(def.name)} · Rd ${match.round}</div>
-          <button id="rm-exit-btn" class="ui-btn" style="padding:5px 10px;font-size:0.74rem;">TV View</button>
+          <div class="rm-badge" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"><span class="rm-live-dot" style="flex-shrink:0;"></span>Remote · ${esc(def.name)} · Rd ${match.round}</div>
+          <button id="rm-exit-btn" class="ui-btn" style="padding:5px 10px;font-size:0.74rem;white-space:nowrap;flex-shrink:0;">TV View</button>
         </div>
 
         <div class="rm-turn-card">
