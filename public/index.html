@@ -579,6 +579,171 @@
       filter: url(#chalk-rough);
     }
 
+    /* ============================================================
+       VIEW 4: LIVE DARTBOARD VIEW (Sticks Darts + Changes Segment Color)
+       ============================================================ */
+    .board-view-layout {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(240px, 0.82fr);
+      align-items: center;
+      gap: 20px;
+      padding: 4px 0;
+    }
+
+    .board-view-canvas {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-width: 0;
+    }
+
+    .live-dartboard-svg {
+      width: min(100%, 54vh, 470px);
+      height: auto;
+      user-select: none;
+      filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.45));
+      overflow: visible;
+    }
+    .live-dartboard-svg .live-seg {
+      cursor: pointer;
+      transition: fill 0.2s ease, opacity 0.2s ease, filter 0.16s ease;
+    }
+    .live-dartboard-svg .live-seg:hover {
+      filter: brightness(1.22);
+    }
+
+    @keyframes dartStickIn {
+      0%   { opacity: 0; transform: translate(26px, -36px) scale(1.75) rotate(-14deg); }
+      72%  { opacity: 1; transform: translate(-1px, 2px) scale(0.95) rotate(2deg); }
+      100% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+    }
+    @keyframes dartImpactPulse {
+      0%   { r: 4; opacity: 0.95; stroke-width: 3.5; }
+      100% { r: 22; opacity: 0; stroke-width: 0.6; }
+    }
+    .dart-pin-new {
+      animation: dartStickIn 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.08) both;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .dart-impact-ring {
+      fill: none;
+      stroke: #F5E09B;
+      pointer-events: none;
+      animation: dartImpactPulse 0.65s ease-out forwards;
+    }
+
+    .board-view-side {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+      padding-left: 16px;
+      border-left: 1px solid rgba(226, 221, 206, 0.18);
+    }
+
+    .bv-active-head {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .bv-eyebrow {
+      font-family: var(--font-score);
+      font-size: 0.88rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--chalk-yellow);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      filter: url(#chalk-rough);
+    }
+    .flight-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 1.5px solid rgba(255, 255, 255, 0.7);
+      flex-shrink: 0;
+    }
+    .bv-player-name {
+      font-family: var(--font-hand);
+      font-size: clamp(1.8rem, 3.2vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.05;
+      color: var(--chalk-white);
+      filter: url(#chalk-rough);
+    }
+    .bv-player-score {
+      font-family: var(--font-score);
+      font-size: clamp(3.4rem, 6.8vw, 5.4rem);
+      font-weight: 700;
+      line-height: 0.94;
+      font-variant-numeric: tabular-nums;
+      color: var(--chalk-white);
+      margin-top: 2px;
+      filter: url(#chalk-rough);
+    }
+    .bv-last-call {
+      font-family: var(--font-score);
+      font-size: 1.02rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--chalk-yellow);
+      margin-top: 4px;
+    }
+
+    .bv-cricket-mini {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      padding: 8px 0;
+      border-top: 1px solid rgba(226, 221, 206, 0.16);
+      border-bottom: 1px solid rgba(226, 221, 206, 0.16);
+    }
+    .bv-cricket-mini .spot-target-item { min-width: 34px; }
+    .bv-cricket-mini .spot-target-num { font-size: 0.96rem; }
+    .bv-cricket-mini .mark-svg { width: 22px; height: 22px; }
+
+    .bv-roster {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .bv-roster-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      color: var(--chalk-muted);
+    }
+    .bv-roster-row.active {
+      background: rgba(240, 236, 224, 0.08);
+      color: var(--chalk-white);
+    }
+    .bv-roster-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      font-family: var(--font-hand);
+      font-size: 1.25rem;
+    }
+    .bv-roster-score {
+      font-family: var(--font-score);
+      font-size: 1.55rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      filter: url(#chalk-rough);
+    }
+
     /* --- TURN & EXTRACTION DOCK (ZERO OVERLAP ON PHONE OR TV!) --- */
     .turn-dock {
       min-height: 64px;
@@ -798,6 +963,14 @@
     /* ============================================================
        MOBILE PORTRAIT POLISH (< 640px — ZERO OVERLAPS!)
        ============================================================ */
+    @media (max-width: 760px) {
+      .board-view-layout { grid-template-columns: 1fr; gap: 12px; }
+      .live-dartboard-svg { width: min(100%, 310px); }
+      .board-view-side { padding-left: 0; border-left: none; border-top: 1px solid rgba(226, 221, 206, 0.18); padding-top: 10px; }
+      .bv-active-head { flex-direction: row; align-items: baseline; justify-content: space-between; width: 100%; flex-wrap: wrap; gap: 4px 12px; }
+      .bv-player-score { font-size: 3rem; }
+    }
+
     @media (max-width: 640px) {
       .tv-viewport { padding: 6px; min-height: 580px; }
       .board-frame { padding: 9px 9px 26px; }
@@ -844,7 +1017,7 @@
     }
     .drawer-brand-art { width: 42px; height: 42px; flex-shrink: 0; }
 
-    .segmented-3 { display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px; border-radius: 8px; background: var(--slate-well); border: 1px solid var(--chalk-rule); gap: 2px; }
+    .segmented-3 { display: grid; grid-template-columns: repeat(2, 1fr); padding: 3px; border-radius: 8px; background: var(--slate-well); border: 1px solid var(--chalk-rule); gap: 3px; }
     .seg-opt { appearance: none; border: none; background: transparent; color: var(--chalk-soft); font-family: var(--font-ui); font-size: 0.76rem; font-weight: 700; padding: 8px 4px; border-radius: 6px; cursor: pointer; }
     .seg-opt.active { background: var(--chalk-white); color: #161A19; }
 
@@ -1002,7 +1175,7 @@
           <div class="header-right">
             <span id="round-indicator" class="round-indicator">Rd 1</span>
             <div class="whisper-pill" aria-label="Controls">
-              <button id="btn-cycle-view" class="whisper-btn" title="Rotate View: Classic / Big Scores / Spotlight (V)">
+              <button id="btn-cycle-view" class="whisper-btn" title="Rotate View: Classic / Big Scores / Turn Focus / Board View (V)">
                 <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/></svg>
                 <span id="view-label-text">Classic</span>
               </button>
@@ -1066,6 +1239,7 @@
           <button id="seg-view-classic" class="seg-opt">Classic</button>
           <button id="seg-view-big" class="seg-opt">Big Scores</button>
           <button id="seg-view-spotlight" class="seg-opt">Turn Focus</button>
+          <button id="seg-view-board" class="seg-opt">Board View</button>
         </div>
       </div>
 
@@ -1351,8 +1525,14 @@
       'M 30 7 C 45 6 54 17 53 30 C 52 44 41 53 28 53 C 14 52 6 42 7 28 C 8 15 18 7 33 8'
     ];
 
-    const VIEW_ORDER = ['classic', 'big', 'spotlight'];
-    const VIEW_LABELS = { classic: 'Classic', big: 'Big Scores', spotlight: 'Turn Focus' };
+    const VIEW_ORDER = ['classic', 'big', 'spotlight', 'board'];
+    const VIEW_LABELS = { classic: 'Classic', big: 'Big Scores', spotlight: 'Turn Focus', board: 'Board View' };
+    const PLAYER_FLIGHTS = [
+      { main: '#D94B38', light: '#FF8575', glow: '#E6674F', name: 'Crimson' },
+      { main: '#4A9AD4', light: '#8AD0FF', glow: '#5BB0EB', name: 'Sky' },
+      { main: '#58A866', light: '#95E3A2', glow: '#6BC47A', name: 'Sage' },
+      { main: '#E0B446', light: '#FFE18A', glow: '#F0C75E', name: 'Gold' }
+    ];
 
     const GAME_CATALOG = [
       { id:'cricket', code:'G08', name:'Cricket', category:'Cricket & Favorites', layout:'cricket', higherIsBetter:true, summary:'Close 20–15 & Bull (3 marks each) and score on open numbers.', variants:[{id:'standard',label:'Standard Cricket'},{id:'200_cap',label:'200-Pt Lead Cap'}] },
@@ -1933,7 +2113,7 @@
       renderAll();
     }
 
-    // --- VIEW ROTATION (Classic -> Big Scores -> Turn Spotlight) ---
+    // --- VIEW ROTATION (Classic -> Big Scores -> Turn Focus -> Board View) ---
     function setViewMode(mode) {
       settings.viewMode = VIEW_ORDER.includes(mode) ? mode : 'classic';
       persist();
@@ -1941,6 +2121,7 @@
       document.getElementById('seg-view-classic').classList.toggle('active', settings.viewMode==='classic');
       document.getElementById('seg-view-big').classList.toggle('active', settings.viewMode==='big');
       document.getElementById('seg-view-spotlight').classList.toggle('active', settings.viewMode==='spotlight');
+      document.getElementById('seg-view-board')?.classList.toggle('active', settings.viewMode==='board');
       renderAll();
     }
 
@@ -1981,6 +2162,142 @@
       return p.extraNote || '';
     }
 
+    function getActiveTargetNums(st) {
+      const p = st.players[st.currentPlayerIndex];
+      const nums = new Set();
+      let reqMult = 0;
+      if (st.gameId === 'round_the_clock') { nums.add(p.targetStep <= 20 ? p.targetStep : 25); reqMult = st.variant.reqMult || 0; }
+      else if (st.gameId === 'shanghai' || st.gameId === 'baseball' || st.gameId === 'golf') { nums.add(Math.min(20, st.round)); }
+      else if (st.gameId === 'double_down') {
+        const dt = DOUBLE_DOWN_TARGETS[Math.min(st.round - 1, 8)];
+        if (dt.type === 'num') nums.add(dt.val);
+        else reqMult = dt.val;
+      } else if (st.gameId === 'steeplechase') {
+        const n = BOARD_ORDER[p.targetStep % 20];
+        nums.add(n);
+        if (STEEPLE_HURDLES.has(n)) reqMult = 2;
+      } else if (st.gameId === 'killer') {
+        if (p.killerLevel < 3) nums.add(p.killerNum);
+        else st.players.forEach((o, i) => { if (i !== st.currentPlayerIndex && !o.eliminated) nums.add(o.killerNum); });
+      }
+      return { nums, reqMult };
+    }
+
+    function renderLiveDartboardSVG() {
+      const cx = 210, cy = 210;
+      const def = getGameDef(match.gameId);
+      const cur = match.players[match.currentPlayerIndex];
+      const flight = PLAYER_FLIGHTS[match.currentPlayerIndex % PLAYER_FLIGHTS.length];
+      const isCricket = def.layout === 'cricket';
+      const targetInfo = getActiveTargetNums(match);
+
+      // Map of hit segments this turn: key = "val-mult"
+      const hitMap = new Map();
+      match.turnDarts.forEach((d, idx) => {
+        const k = `${d.value}-${d.mult}`;
+        if (!hitMap.has(k)) hitMap.set(k, []);
+        hitMap.get(k).push(idx);
+      });
+
+      const arc = (r1, r2, a1, a2) => {
+        const rad = deg => ((deg - 90) * Math.PI) / 180;
+        return `M ${(cx + r2 * Math.cos(rad(a1))).toFixed(1)} ${(cy + r2 * Math.sin(rad(a1))).toFixed(1)} A ${r2} ${r2} 0 0 1 ${(cx + r2 * Math.cos(rad(a2))).toFixed(1)} ${(cy + r2 * Math.sin(rad(a2))).toFixed(1)} L ${(cx + r1 * Math.cos(rad(a2))).toFixed(1)} ${(cy + r1 * Math.sin(rad(a2))).toFixed(1)} A ${r1} ${r1} 0 0 0 ${(cx + r1 * Math.cos(rad(a1))).toFixed(1)} ${(cy + r1 * Math.sin(rad(a1))).toFixed(1)} Z`;
+      };
+
+      const styleSeg = (val, mult, baseFill) => {
+        const isHit = hitMap.has(`${val}-${mult}`);
+        if (isHit) {
+          const hitFill = val === 25 ? '#F5C443' : (mult === 3 ? '#F0C44A' : mult === 2 ? flight.light : flight.glow);
+          return `fill="${hitFill}" stroke="#FFF6D6" stroke-width="2.1"`;
+        }
+        if (isCricket && CRICKET_TARGETS.includes(val)) {
+          const dead = match.players.every(pl => pl.marks[val] >= 3);
+          if (dead) return `fill="${baseFill}" opacity="0.32" stroke="#474B49" stroke-width="0.9"`;
+          if (cur.marks[val] >= 3) {
+            const ownedFill = mult >= 2 ? '#3C8C5E' : '#2A5942';
+            return `fill="${ownedFill}" stroke="#8CE0AE" stroke-width="1.05"`;
+          }
+        }
+        const isTargetNum = targetInfo.nums.has(val) && (!targetInfo.reqMult || targetInfo.reqMult === mult);
+        const isTargetRingOnly = targetInfo.nums.size === 0 && targetInfo.reqMult > 0 && targetInfo.reqMult === mult;
+        if (isTargetNum || isTargetRingOnly) {
+          return `fill="${mult >= 2 ? '#D9A73E' : '#856B2E'}" stroke="#F5DF98" stroke-width="1.35"`;
+        }
+        return `fill="${baseFill}" stroke="#686B68" stroke-width="0.9"`;
+      };
+
+      const parts = [
+        `<circle cx="${cx}" cy="${cy}" r="204" fill="#131615" stroke="#4D483E" stroke-width="4" class="live-seg" data-val="0" data-mult="0"/>`,
+        `<circle cx="${cx}" cy="${cy}" r="171" fill="none" stroke="rgba(240,236,224,0.22)" stroke-width="1.2" pointer-events="none"/>`
+      ];
+
+      BOARD_ORDER.forEach((n, i) => {
+        const a1 = i * 18 - 9, a2 = i * 18 + 9, ev = i % 2 === 0;
+        const sf = ev ? '#1E2120' : '#E8DEC3';
+        const rf = ev ? '#A8382B' : '#2F6A43';
+        parts.push(`<path d="${arc(25, 94, a1, a2)}" ${styleSeg(n, 1, sf)} class="live-seg" data-val="${n}" data-mult="1"/>`);
+        parts.push(`<path d="${arc(94, 111, a1, a2)}" ${styleSeg(n, 3, rf)} class="live-seg" data-val="${n}" data-mult="3"/>`);
+        parts.push(`<path d="${arc(111, 152, a1, a2)}" ${styleSeg(n, 1, sf)} class="live-seg" data-val="${n}" data-mult="1"/>`);
+        parts.push(`<path d="${arc(152, 169, a1, a2)}" ${styleSeg(n, 2, rf)} class="live-seg" data-val="${n}" data-mult="2"/>`);
+
+        const mr = ((i * 18 - 90) * Math.PI) / 180;
+        const hitThisNum = match.turnDarts.some(d => d.value === n);
+        const cricketOpen = isCricket && CRICKET_TARGETS.includes(n) && !match.players.every(pl => pl.marks[n] >= 3);
+        const deadNum = isCricket && CRICKET_TARGETS.includes(n) && match.players.every(pl => pl.marks[n] >= 3);
+        const numFill = hitThisNum ? '#FFF0A8' : (targetInfo.nums.has(n) || cricketOpen ? '#E5C972' : (deadNum ? 'rgba(226,221,206,0.28)' : '#EFE7D4'));
+        parts.push(`<text x="${(cx + 186 * Math.cos(mr)).toFixed(1)}" y="${(cy + 186 * Math.sin(mr)).toFixed(1)}" text-anchor="middle" dominant-baseline="central" fill="${numFill}" font-family="'Oswald',sans-serif" font-size="16" font-weight="700" pointer-events="none">${n}</text>`);
+      });
+
+      parts.push(`<circle cx="${cx}" cy="${cy}" r="25" ${styleSeg(25, 1, '#2F6A43')} class="live-seg" data-val="25" data-mult="1"/>`);
+      parts.push(`<circle cx="${cx}" cy="${cy}" r="11" ${styleSeg(25, 2, '#A8382B')} class="live-seg" data-val="25" data-mult="2"/>`);
+
+      // Stick animated darts into exact hit coordinates!
+      const dupCounts = {};
+      match.turnDarts.forEach((d, idx) => {
+        const key = `${d.value}-${d.mult}`;
+        const dupIdx = dupCounts[key] || 0;
+        dupCounts[key] = dupIdx + 1;
+
+        let px = cx, py = cy;
+        if (!d.value || !d.mult) {
+          const missAngles = [-38, 142, 222];
+          const rad = ((missAngles[idx % 3] - 90) * Math.PI) / 180;
+          px = cx + 185 * Math.cos(rad);
+          py = cy + 185 * Math.sin(rad);
+        } else if (d.value === 25) {
+          const r = d.mult >= 2 ? (dupIdx === 0 ? 0 : 5) : 18;
+          const ang = (dupIdx * 115 - 35) * Math.PI / 180;
+          px = cx + r * Math.cos(ang);
+          py = cy + r * Math.sin(ang);
+        } else {
+          const segIdx = BOARD_ORDER.indexOf(d.value);
+          const angleOffsets = [0, -4.6, 4.6];
+          const deg = segIdx * 18 + angleOffsets[dupIdx % 3];
+          const rad = ((deg - 90) * Math.PI) / 180;
+          const rBase = d.mult === 3 ? 102.5 : d.mult === 2 ? 160.5 : (dupIdx === 1 ? 66 : 131);
+          px = cx + rBase * Math.cos(rad);
+          py = cy + rBase * Math.sin(rad);
+        }
+
+        const isNewest = idx === match.turnDarts.length - 1;
+        if (isNewest) {
+          parts.push(`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="6" class="dart-impact-ring"/>`);
+        }
+
+        // Angled 3D-style dart pin with shadow, brass barrel, and player-colored flight fins
+        parts.push(`<g class="${isNewest ? 'dart-pin-new' : ''}" pointer-events="none">
+          <line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${(px + 22).toFixed(1)}" y2="${(py + 10).toFixed(1)}" stroke="rgba(0,0,0,0.48)" stroke-width="3.6" stroke-linecap="round"/>
+          <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.2" fill="#0B0D0C" stroke="#FFF4D2" stroke-width="1"/>
+          <line x1="${px.toFixed(1)}" y1="${py.toFixed(1)}" x2="${(px + 18).toFixed(1)}" y2="${(py - 23).toFixed(1)}" stroke="#D8B362" stroke-width="3.6" stroke-linecap="round"/>
+          <line x1="${(px + 4).toFixed(1)}" y1="${(py - 5).toFixed(1)}" x2="${(px + 14).toFixed(1)}" y2="${(py - 18).toFixed(1)}" stroke="#FFF2C6" stroke-width="1.3" stroke-linecap="round"/>
+          <polygon points="${(px + 16).toFixed(1)},${(py - 21).toFixed(1)} ${(px + 20).toFixed(1)},${(py - 37).toFixed(1)} ${(px + 33).toFixed(1)},${(py - 35).toFixed(1)} ${(px + 24).toFixed(1)},${(py - 23).toFixed(1)}" fill="${flight.main}" stroke="#141716" stroke-width="1.2"/>
+          <polygon points="${(px + 16).toFixed(1)},${(py - 21).toFixed(1)} ${(px + 33).toFixed(1)},${(py - 35).toFixed(1)} ${(px + 35).toFixed(1)},${(py - 21).toFixed(1)} ${(px + 22).toFixed(1)},${(py - 17).toFixed(1)}" fill="${flight.light}" stroke="#141716" stroke-width="1.2"/>
+        </g>`);
+      });
+
+      return `<svg id="live-dartboard-svg" class="live-dartboard-svg" viewBox="0 0 420 420" aria-label="Interactive Dartboard">${parts.join('')}</svg>`;
+    }
+
     function renderAll() {
       const def = getGameDef(match.gameId);
       document.getElementById('game-heading').textContent = def.name;
@@ -1990,6 +2307,63 @@
 
       const stage = document.getElementById('scoreboard-stage'), pls = match.players;
       const view = settings.viewMode;
+
+      // === VIEW 4: LIVE DARTBOARD VIEW ===
+      if (view === 'board') {
+        const cur = pls[match.currentPlayerIndex];
+        const flight = PLAYER_FLIGHTS[match.currentPlayerIndex % PLAYER_FLIGHTS.length];
+        const pill = playerContextPill(cur);
+        const lastDart = match.turnDarts[match.turnDarts.length - 1];
+        const lastCall = lastDart
+          ? `Last Dart: ${lastDart.shortLabel} (+${lastDart.points})`
+          : (pill || 'Tap board or throw dart');
+
+        const cricketMini = def.layout === 'cricket' ? `
+          <div class="bv-cricket-mini">
+            ${CRICKET_TARGETS.map((t, ri) => {
+              const dead = pls.every(pl => pl.marks[t] >= 3);
+              return `<div class="spot-target-item ${dead?'dead':''}">
+                <span class="spot-target-num">${t===25?'B':t}</span>
+                ${renderChalkMark(cur.marks[t], match.currentPlayerIndex*7 + ri)}
+              </div>`;
+            }).join('')}
+          </div>
+        ` : '';
+
+        stage.innerHTML = `<div class="board-view-layout">
+          <div class="board-view-canvas">${renderLiveDartboardSVG()}</div>
+          <div class="board-view-side">
+            <div class="bv-active-head">
+              <div>
+                <div class="bv-eyebrow"><span class="flight-dot" style="background:${flight.main};"></span>Now Throwing</div>
+                <div class="bv-player-name">${esc(cur.name)}</div>
+              </div>
+              <div class="bv-player-score">${playerDisplayScore(cur)}</div>
+            </div>
+            <div class="bv-last-call">${esc(lastCall)}</div>
+            ${cricketMini}
+            <div class="bv-roster">
+              ${pls.map((p, i) => {
+                const fl = PLAYER_FLIGHTS[i % PLAYER_FLIGHTS.length];
+                return `<div class="bv-roster-row ${i===match.currentPlayerIndex?'active':''}">
+                  <span class="bv-roster-left"><span class="flight-dot" style="background:${fl.main};"></span>${esc(p.name)}</span>
+                  <span class="bv-roster-score">${playerDisplayScore(p)}</span>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>`;
+
+        const liveSvg = document.getElementById('live-dartboard-svg');
+        if (liveSvg) {
+          liveSvg.onclick = (e) => {
+            const seg = e.target.closest('.live-seg');
+            if (seg) handleDart(+seg.dataset.val, +seg.dataset.mult);
+          };
+        }
+        renderTurnDock();
+        return;
+      }
 
       // === VIEW 2: BIG TOTAL SCORES ===
       if (view === 'big' || (view === 'classic' && def.layout !== 'cricket')) {
@@ -2220,6 +2594,7 @@
       document.getElementById('seg-view-classic').onclick = () => setViewMode('classic');
       document.getElementById('seg-view-big').onclick = () => setViewMode('big');
       document.getElementById('seg-view-spotlight').onclick = () => setViewMode('spotlight');
+      document.getElementById('seg-view-board').onclick = () => setViewMode('board');
 
       document.getElementById('menu-games').onclick = openGames;
       document.getElementById('menu-players').onclick = () => { renderPlayersList(); openModal('modal-players'); };
