@@ -932,6 +932,185 @@
       margin-top: 4px;
       width: 100%;
     }
+    .timer-next-need {
+      font-family: var(--font-score);
+      font-size: 0.98rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--chalk-soft);
+      margin-top: -2px;
+    }
+
+    /* Custom Timer Stepper & Per-Player Timer Controls */
+    .timer-custom-box {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .timer-stepper-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .timer-stepper-row .ui-btn {
+      padding: 7px 11px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      min-width: 48px;
+    }
+    .timer-sec-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: var(--slate-elevated);
+      border: 1px solid var(--chalk-rule-strong);
+      border-radius: 7px;
+      padding: 0 9px;
+    }
+    .timer-sec-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--chalk-white);
+      font-family: var(--font-mono);
+      font-size: 0.94rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 7px 4px;
+      outline: none;
+    }
+    .timer-sec-unit {
+      font-size: 0.72rem;
+      color: var(--chalk-muted);
+      font-weight: 600;
+    }
+    .timer-preset-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+    .timer-preset-btn {
+      appearance: none;
+      border: 1px solid var(--chalk-rule);
+      background: var(--slate-well);
+      color: var(--chalk-soft);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 4px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .timer-preset-btn.active, .timer-preset-btn:hover {
+      border-color: var(--chalk-yellow);
+      color: var(--chalk-yellow);
+    }
+
+    .player-timer-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .player-timer-btn {
+      appearance: none;
+      border: 1px solid var(--chalk-rule-strong);
+      background: var(--slate-elevated);
+      color: var(--chalk-white);
+      width: 24px;
+      height: 26px;
+      border-radius: 5px;
+      font-weight: 700;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .player-timer-btn:hover { background: var(--chalk-white); color: #161A19; }
+    .player-timer-inp {
+      width: 44px;
+      background: var(--slate-elevated);
+      border: 1px solid var(--chalk-rule);
+      border-radius: 5px;
+      color: var(--chalk-yellow);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-align: center;
+      padding: 3px 2px;
+    }
+
+    /* UNMISTAKABLE TURN-READY HANDOFF BANNER ("TARA'S TURN!" — DOES NOT HIDE SCOREBOARD!) */
+    .turn-ready-banner {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translate(-50%, -140%);
+      z-index: 95;
+      width: min(640px, calc(100vw - 24px));
+      border-radius: 10px;
+      border: 2.5px solid var(--chalk-yellow);
+      background-color: #171B1A;
+      background-image: var(--slate-image);
+      background-size: cover;
+      box-shadow: 0 20px 56px rgba(0, 0, 0, 0.75);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      pointer-events: none;
+      opacity: 0;
+      transition: transform 0.34s cubic-bezier(0.2, 0.92, 0.3, 1.04), opacity 0.24s ease;
+    }
+    .turn-ready-banner.active {
+      transform: translate(-50%, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .trb-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .trb-title {
+      font-family: var(--font-score);
+      font-size: clamp(1.65rem, 3.8vw, 2.55rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1.02;
+      color: var(--chalk-yellow);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      filter: url(#chalk-rough);
+    }
+    .trb-need {
+      font-family: var(--font-score);
+      font-size: clamp(0.92rem, 1.8vw, 1.15rem);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--chalk-white);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .trb-undo-btn {
+      appearance: none;
+      border: 1px solid rgba(240, 236, 224, 0.32);
+      background: rgba(16, 19, 18, 0.65);
+      color: var(--chalk-soft);
+      font-family: var(--font-ui);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 8px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .trb-undo-btn:hover { background: var(--chalk-white); color: #161A19; }
 
     /* ============================================================
        MOBILE PORTRAIT POLISH (< 640px — ZERO OVERLAPS!)
@@ -1236,14 +1415,29 @@
       </div>
 
       <div>
-        <div class="drawer-section-label">Dart Pull Timer</div>
+        <div class="drawer-section-label">Dart Pull Timer (Default)</div>
         <select id="turn-mode-select" class="ui-select">
-          <option value="auto10">10s Big Timer (Recommended)</option>
-          <option value="auto15">15s Relaxed Patio Pace</option>
-          <option value="auto6">6s Quick Pace</option>
+          <option value="timed">Timed Countdown</option>
           <option value="manual">Manual · Hold Until Ready</option>
           <option value="instant">Instant Advance (No Timer)</option>
         </select>
+        <div id="timer-custom-box" class="timer-custom-box">
+          <div class="timer-stepper-row">
+            <button id="btn-timer-minus" class="ui-btn" type="button">−5s</button>
+            <div class="timer-sec-wrap">
+              <input id="inp-timer-seconds" class="timer-sec-input" type="number" min="3" max="300" step="1" value="30" aria-label="Pull timer seconds" />
+              <span class="timer-sec-unit">sec</span>
+            </div>
+            <button id="btn-timer-plus" class="ui-btn" type="button">+5s</button>
+          </div>
+          <div class="timer-preset-row">
+            <button class="timer-preset-btn" type="button" data-sec="15">15s</button>
+            <button class="timer-preset-btn" type="button" data-sec="30">30s</button>
+            <button class="timer-preset-btn" type="button" data-sec="45">45s</button>
+            <button class="timer-preset-btn" type="button" data-sec="60">60s</button>
+          </div>
+          <div style="font-size:0.7rem;color:var(--chalk-muted);line-height:1.3;">Set individual per-player times in <strong>Players</strong>.</div>
+        </div>
       </div>
 
       <div>
@@ -1303,6 +1497,9 @@
     <div id="turn-timer-card" class="turn-timer-card"></div>
   </div>
 
+  <!-- UNMISTAKABLE TURN-READY HANDOFF BANNER ("TARA'S TURN!" + WHAT YOU NEED) -->
+  <div id="turn-ready-banner" class="turn-ready-banner" role="status" aria-live="assertive"></div>
+
   <div id="stinger-overlay" class="stinger-overlay"><div id="stinger-card" class="stinger-card"></div></div>
 
   <!-- MODALS -->
@@ -1314,8 +1511,9 @@
   </div>
 
   <div id="modal-players" class="modal-backdrop">
-    <div class="modal-sheet" style="max-width:460px;">
-      <div class="modal-head"><h2>Players</h2><button class="icon-close-btn" data-close-modals>×</button></div>
+    <div class="modal-sheet" style="max-width:500px;">
+      <div class="modal-head"><h2>Players &amp; Pull Timers</h2><button class="icon-close-btn" data-close-modals>×</button></div>
+      <div style="font-size:0.76rem;color:var(--chalk-muted);margin:-4px 0 10px;">Set each player's saved pull-darts timer (seconds) on the right.</div>
       <div id="players-roster-list"></div>
       <div style="display:flex;gap:8px;margin-top:12px;">
         <input id="inp-new-player" class="ui-input" type="text" placeholder="Add player name..." maxlength="18" />
@@ -1591,11 +1789,11 @@
     const sfx = new SoundFX();
 
     // --- STATE ---
-    let settings = { viewMode:'classic', turnMode:'auto10', soundEnabled:true, animationsEnabled:true, alexaEnabled:false, alexaWebhooks:{bullseye:''}, alexaTriggers:{bullseye:true,hat_trick:true,game_win:true,ton_100:false} };
+    let settings = { viewMode:'classic', turnMode:'timed', pullSeconds:30, soundEnabled:true, animationsEnabled:true, alexaEnabled:false, alexaWebhooks:{bullseye:''}, alexaTriggers:{bullseye:true,hat_trick:true,game_win:true,ton_100:false} };
     let roster = [
-      { id:'p1', name:'Tara' },
-      { id:'p2', name:'Dad' },
-      { id:'p3', name:'Guest 1' }
+      { id:'p1', name:'Tara', pullSeconds:30 },
+      { id:'p2', name:'Dad', pullSeconds:30 },
+      { id:'p3', name:'Guest 1', pullSeconds:30 }
     ];
     let activePlayerIds = ['p1','p2'];
     let allRecords = {
@@ -1615,6 +1813,14 @@
       const r = localStorage.getItem('ac_v3_roster'); if (r) roster = JSON.parse(r);
       const rc = localStorage.getItem('ac_v3_records'); if (rc) allRecords = JSON.parse(rc);
     } catch {}
+    // Migrate older preset turnMode strings smoothly to customizable timed seconds
+    if (['auto4','auto6','auto10','auto15'].includes(settings.turnMode)) {
+      settings.turnMode = 'timed';
+      if (!settings.pullSeconds || settings.pullSeconds < 20) settings.pullSeconds = 30;
+    }
+    const clampSeconds = (n) => Math.max(3, Math.min(300, Math.round(Number(n) || 30)));
+    settings.pullSeconds = clampSeconds(settings.pullSeconds);
+
     const persist = () => {
       try {
         localStorage.setItem('ac_v3_settings', JSON.stringify(settings));
@@ -1622,6 +1828,12 @@
         localStorage.setItem('ac_v3_records', JSON.stringify(allRecords));
       } catch {}
     };
+
+    function getPlayerPullSeconds(player) {
+      const rEntry = player ? roster.find(r => r.id === player.id) : null;
+      const custom = (rEntry && typeof rEntry.pullSeconds === 'number') ? rEntry.pullSeconds : (player && typeof player.pullSeconds === 'number' ? player.pullSeconds : null);
+      return clampSeconds(custom !== null ? custom : settings.pullSeconds);
+    }
 
     function createMatch(gameId, variantId) {
       const def = getGameDef(gameId);
@@ -1645,18 +1857,44 @@
     }
 
     let match = createMatch('cricket', 'standard');
-    let shieldTimer = null, shieldEndTime = 0, shieldMaxEndTime = 0, shieldDurationMs = 4500, shieldAbsorbed = 0;
+    let shieldTimer = null, shieldEndTime = 0, shieldMaxEndTime = 0, shieldDurationMs = 30000, shieldAbsorbed = 0;
     let pendingShieldAfterStinger = false, stingerTimer = null, stingerActive = false, onStingerDone = null;
-    let idleTimer = null, lastVictory = null;
+    let turnBannerTimer = null, idleTimer = null, lastVictory = null;
 
     const cloneSnap = (st) => { const { history, ...rest } = st; return JSON.parse(JSON.stringify(rest)); };
+
+    function getPlayerNeedSummary(st, idx = st.currentPlayerIndex) {
+      const p = st.players[idx];
+      if (!p) return '';
+      if (['cricket','cut_throat_cricket','no_score_cricket','shove_a_penny'].includes(st.gameId)) {
+        const openToClose = CRICKET_TARGETS.filter(t => p.marks[t] < 3).map(t => t === 25 ? 'BULL' : String(t));
+        if (openToClose.length) return `Need: ${openToClose.join(' · ')}`;
+        const scoreable = CRICKET_TARGETS.filter(t => st.players.some((o, i) => i !== idx && o.marks[t] < 3)).map(t => t === 25 ? 'BULL' : String(t));
+        return scoreable.length ? `All Closed · Score on ${scoreable.join(' · ')}` : 'All Targets Closed!';
+      }
+      if (st.gameId === 'x01') {
+        const ch = getCheckout(p.score, st.variant.doubleOut);
+        return ch ? `${p.score} left · OUT: ${ch}` : `${p.score} left · ${st.variant.doubleOut ? 'Double Out' : 'Straight Out'}`;
+      }
+      if (st.gameId === 'round_the_clock') return `Need: ${p.targetStep <= 20 ? '#' + p.targetStep : 'BULL'}`;
+      if (st.gameId === 'shanghai') return `Need: #${st.round} (S + D + T = Shanghai)`;
+      if (st.gameId === 'double_down') return `Need: ${DOUBLE_DOWN_TARGETS[Math.min(st.round - 1, 8)].label}`;
+      if (st.gameId === 'killer') return p.killerLevel < 3 ? `Need: #${p.killerNum} (${3 - p.killerLevel} more)` : 'Killer Active — Hit rivals';
+      if (st.gameId === 'steeplechase') {
+        const n = BOARD_ORDER[p.targetStep % 20];
+        return STEEPLE_HURDLES.has(n) ? `Need Hurdle: Double ${n}` : `Need: #${n}`;
+      }
+      if (st.gameId === 'baseball' || st.gameId === 'golf') return `Need: #${st.round}`;
+      if (st.gameId === 'count_up') return `${Math.max(0, st.variant.target - p.score)} pts to win`;
+      return getPrompt({ ...st, currentPlayerIndex: idx });
+    }
 
     function getPrompt(st) {
       const p = st.players[st.currentPlayerIndex];
       switch (st.gameId) {
-        case 'cricket': return 'Close 20–15 & Bull · Score on open targets';
-        case 'cut_throat_cricket': return 'Extra marks add penalty points to rivals';
-        case 'no_score_cricket': return 'First to close all 7 targets wins';
+        case 'cricket': return getPlayerNeedSummary(st);
+        case 'cut_throat_cricket': return getPlayerNeedSummary(st);
+        case 'no_score_cricket': return getPlayerNeedSummary(st);
         case 'scram': { const b = (st.scramPhase===1&&st.currentPlayerIndex===0)||(st.scramPhase===2&&st.currentPlayerIndex===1); return b?`Phase ${st.scramPhase} · Blocker closes targets`:`Phase ${st.scramPhase} · Scorer hits open numbers`; }
         case 'x01': { const h = getCheckout(p.score, st.variant.doubleOut); return h ? `Checkout: ${h}` : (st.variant.doubleOut ? 'Double Out' : 'Straight Out to 0'); }
         case 'count_up': return `First to ${st.variant.target} pts`;
@@ -1671,7 +1909,7 @@
         case 'bowling': return `Frame ${st.round}/10 · Bull or T20 = Strike`;
         case 'football': return `${p.yards} yds · ${p.touchdowns}/${st.variant.targetTd} TDs`;
         case 'steeplechase': { const n = BOARD_ORDER[p.targetStep%20]; return STEEPLE_HURDLES.has(n)?`Hurdle: Double ${n}`:`Next: #${n}`; }
-        case 'shove_a_penny': return 'Close 20–15 & Bull · 4th mark shoves';
+        case 'shove_a_penny': return getPlayerNeedSummary(st);
         case 'nine_dart_century': return `Round ${st.round}/3 · Closest to 100`;
         case 'green_vs_red': return `Shoot ${p.teamColor.toUpperCase()} · Rd ${st.round}/${st.variant.rounds}`;
         default: return '';
@@ -1699,11 +1937,12 @@
 
     function handleDart(value, mult) {
       if (match.phase === 'finished') return;
+      hideTurnReadyBanner();
       if (stingerActive && match.phase === 'playing') hideStinger();
 
       if (match.phase === 'pull_darts') {
         shieldAbsorbed += 1;
-        if (settings.turnMode === 'auto10' || settings.turnMode === 'auto15' || settings.turnMode === 'auto6') {
+        if (settings.turnMode === 'timed') {
           shieldEndTime = Math.min(shieldMaxEndTime, Math.max(shieldEndTime, Date.now() + 3000));
         }
         const bar = document.getElementById('dock-shield');
@@ -1951,6 +2190,33 @@
 
     const RING_CIRCUMFERENCE = 2 * Math.PI * 84;
 
+    function hideTurnReadyBanner() {
+      clearTimeout(turnBannerTimer);
+      document.getElementById('turn-ready-banner')?.classList.remove('active');
+    }
+
+    function showTurnReadyBanner() {
+      const el = document.getElementById('turn-ready-banner');
+      if (!el || match.phase === 'finished') return;
+      const cur = match.players[match.currentPlayerIndex];
+      const flight = PLAYER_FLIGHTS[match.currentPlayerIndex % PLAYER_FLIGHTS.length];
+      const needLine = getPlayerNeedSummary(match, match.currentPlayerIndex);
+      const possessive = cur.name.endsWith('s') || cur.name.endsWith('S') ? `${cur.name}'` : `${cur.name}'s`;
+
+      el.innerHTML = `
+        <div class="trb-left">
+          <div class="trb-title"><span class="flight-dot" style="background:${flight.main};width:13px;height:13px;"></span>${esc(possessive)} Turn!</div>
+          <div class="trb-need">${esc(needLine)}</div>
+        </div>
+        <button id="trb-undo-btn" class="trb-undo-btn" type="button">Wrong turn? Undo</button>
+      `;
+      document.getElementById('trb-undo-btn').onclick = (e) => { e.stopPropagation(); hideTurnReadyBanner(); undo(); };
+      el.onclick = hideTurnReadyBanner;
+      el.classList.add('active');
+      clearTimeout(turnBannerTimer);
+      turnBannerTimer = setTimeout(hideTurnReadyBanner, 3600);
+    }
+
     function clearShield() {
       if (shieldTimer) { clearInterval(shieldTimer); shieldTimer = null; }
       pendingShieldAfterStinger = false;
@@ -1963,16 +2229,19 @@
       const card = document.getElementById('turn-timer-card');
       if (!ov || !card) return;
       const cur = match.players[match.currentPlayerIndex];
-      const nxt = match.players[(match.currentPlayerIndex + 1) % match.players.length];
+      const nxtIdx = (match.currentPlayerIndex + 1) % match.players.length;
+      const nxt = match.players[nxtIdx];
       const isManual = settings.turnMode === 'manual';
       const rem = Math.max(0, shieldEndTime - Date.now());
       const secs = isManual ? 'HOLD' : String(Math.ceil(rem / 1000));
       const dartSummary = match.turnDarts.length
         ? match.turnDarts.map(d => d.shortLabel).join(' · ') + ` (${match.turnDarts.reduce((s, d) => s + d.points, 0)} pts)`
         : 'Turn ended';
+      const nxtNeed = getPlayerNeedSummary(match, nxtIdx);
+      const curSecPref = getPlayerPullSeconds(cur);
 
       card.innerHTML = `
-        <div class="timer-eyebrow">Board Shielded</div>
+        <div class="timer-eyebrow">Board Shielded${isManual ? '' : ` · ${esc(cur.name)}'s ${curSecPref}s Timer`}</div>
         <h2 class="timer-heading">Pull Your Darts</h2>
         <div class="timer-recap">${esc(cur.name)}: ${esc(dartSummary)}</div>
         <div id="timer-ring-click" class="timer-ring-wrap" title="Tap when darts are pulled">
@@ -1984,26 +2253,27 @@
           </svg>
           <span id="timer-big-num" class="timer-big-num">${secs}</span>
         </div>
-        <div class="timer-next-up">Next Up: ${esc(nxt.name)}</div>
+        <div class="timer-next-up">Up Next: ${esc(nxt.name)}</div>
+        <div class="timer-next-need">${esc(nxtNeed)}</div>
         <div id="timer-bump-msg" class="timer-bump-msg">${isManual ? 'Tap Ready Now or press Space when darts are clear' : 'Safe to pull — accidental bumps are ignored'}</div>
         <div class="timer-actions">
           <button id="timer-btn-undo" class="ui-btn">Undo Last</button>
-          ${!isManual ? '<button id="timer-btn-plus5" class="ui-btn">+5 Sec</button>' : ''}
-          <button id="timer-btn-ready" class="ui-btn ui-btn-accent">Ready Now</button>
+          ${!isManual ? '<button id="timer-btn-plus10" class="ui-btn">+10 Sec</button>' : ''}
+          <button id="timer-btn-ready" class="ui-btn ui-btn-accent">Ready · ${esc(nxt.name)}'s Turn</button>
         </div>
       `;
 
       document.getElementById('timer-ring-click').onclick = nextTurn;
       document.getElementById('timer-btn-ready').onclick = nextTurn;
       document.getElementById('timer-btn-undo').onclick = undo;
-      const plusBtn = document.getElementById('timer-btn-plus5');
+      const plusBtn = document.getElementById('timer-btn-plus10');
       if (plusBtn) {
         plusBtn.onclick = () => {
-          shieldDurationMs += 5000;
-          shieldEndTime += 5000;
-          shieldMaxEndTime += 5000;
+          shieldDurationMs += 10000;
+          shieldEndTime += 10000;
+          shieldMaxEndTime += 10000;
           const bmsg = document.getElementById('timer-bump-msg');
-          if (bmsg) bmsg.textContent = 'Added +5 seconds';
+          if (bmsg) bmsg.textContent = 'Added +10 seconds';
           updateShieldVisuals();
         };
       }
@@ -2029,6 +2299,7 @@
 
     function startShield() {
       clearShield();
+      hideTurnReadyBanner();
       document.body.classList.add('state-pull-darts');
       shieldAbsorbed = 0;
 
@@ -2039,11 +2310,12 @@
         return;
       }
 
-      const durMap = { auto6: 6000, auto10: 10000, auto15: 15000 };
-      shieldDurationMs = durMap[settings.turnMode] || 10000;
+      const cur = match.players[match.currentPlayerIndex];
+      const sec = getPlayerPullSeconds(cur);
+      shieldDurationMs = sec * 1000;
       const now = Date.now();
       shieldEndTime = now + shieldDurationMs;
-      shieldMaxEndTime = now + shieldDurationMs + 12000;
+      shieldMaxEndTime = now + shieldDurationMs + 20000;
 
       renderBigTimerCard();
 
@@ -2077,10 +2349,12 @@
       match.phase = 'playing';
       if (settings.soundEnabled) sfx.turn();
       renderAll();
+      showTurnReadyBanner();
     }
 
     function undo() {
       clearShield();
+      hideTurnReadyBanner();
       if (!match.history.length) return;
       match = { ...match.history[match.history.length - 1], history: match.history.slice(0, -1) };
       renderAll();
@@ -2454,7 +2728,7 @@
       const cur = match.players[match.currentPlayerIndex];
       const nxt = match.players[(match.currentPlayerIndex + 1) % match.players.length];
       if (match.phase === 'pull_darts') {
-        const auto = settings.turnMode === 'auto10' || settings.turnMode === 'auto15' || settings.turnMode === 'auto6';
+        const auto = settings.turnMode === 'timed';
         const rem = Math.max(0, shieldEndTime - Date.now());
         const pct = auto && shieldDurationMs > 0 ? Math.min(100, (rem / shieldDurationMs) * 100) : 100;
         const sec = pendingShieldAfterStinger ? 'Waiting...' : auto ? `${Math.ceil(rem / 1000)}s` : 'Hold';
@@ -2467,8 +2741,9 @@
         return;
       }
       const dnum = Math.min(3, match.turnDarts.length + 1);
+      const poss = cur.name.endsWith('s') || cur.name.endsWith('S') ? `${cur.name}'` : `${cur.name}'s`;
       dock.innerHTML = `<div class="dock-live-throw">
-        <span class="dock-turn-label">${esc(cur.name)} · Dart ${dnum} of 3</span>
+        <span class="dock-turn-label">${esc(poss)} Turn · Dart ${dnum} of 3</span>
         <div class="dart-pips">${[0,1,2].map(i=>{
           const d = match.turnDarts[i];
           if (!d) return `<div class="dart-pip"><span>—</span></div>`;
@@ -2518,8 +2793,8 @@
           <div class="variant-row">${g.variants.map(v=>`<button class="variant-btn" data-g="${g.id}" data-v="${v.id}">${esc(v.label)}</button>`).join('')}</div>
         </div>`).join('')
       }</div>`).join('');
-      b.querySelectorAll('.variant-btn').forEach(el=>el.onclick=(e)=>{ e.stopPropagation(); clearShield(); match=createMatch(el.dataset.g,el.dataset.v); closeModals(); renderAll(); });
-      b.querySelectorAll('.game-card').forEach(el=>el.onclick=()=>{ clearShield(); match=createMatch(el.dataset.g,el.dataset.v); closeModals(); renderAll(); });
+      b.querySelectorAll('.variant-btn').forEach(el=>el.onclick=(e)=>{ e.stopPropagation(); clearShield(); hideTurnReadyBanner(); match=createMatch(el.dataset.g,el.dataset.v); closeModals(); renderAll(); });
+      b.querySelectorAll('.game-card').forEach(el=>el.onclick=()=>{ clearShield(); hideTurnReadyBanner(); match=createMatch(el.dataset.g,el.dataset.v); closeModals(); renderAll(); });
       openModal('modal-games');
     }
 
@@ -2527,14 +2802,45 @@
       const el = document.getElementById('players-roster-list');
       el.innerHTML = roster.map((p)=>{
         const on = activePlayerIds.includes(p.id);
-        return `<div class="list-row"><label style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;"><input type="checkbox" data-id="${p.id}" ${on?'checked':''}/><strong>${esc(p.name)}</strong></label><span class="game-card-code">${on?'Active':'Bench'}</span></div>`;
+        const sec = getPlayerPullSeconds(p);
+        return `<div class="list-row">
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;flex:1;min-width:0;">
+            <input type="checkbox" class="p-active-cb" data-id="${p.id}" ${on?'checked':''}/>
+            <strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(p.name)}</strong>
+          </label>
+          <div class="player-timer-ctrl" title="Saved pull-darts timer for ${esc(p.name)}">
+            <button type="button" class="player-timer-btn p-sec-step" data-id="${p.id}" data-delta="-5">−</button>
+            <input type="number" class="player-timer-inp p-sec-inp" data-id="${p.id}" min="3" max="300" step="1" value="${sec}" aria-label="${esc(p.name)} timer seconds" />
+            <span style="font-size:0.7rem;color:var(--chalk-muted);">s</span>
+            <button type="button" class="player-timer-btn p-sec-step" data-id="${p.id}" data-delta="5">+</button>
+          </div>
+        </div>`;
       }).join('');
-      el.querySelectorAll('input').forEach(cb=>cb.onchange=()=>{
+      el.querySelectorAll('.p-active-cb').forEach(cb=>cb.onchange=()=>{
         const id = cb.dataset.id;
         if (cb.checked) { if (!activePlayerIds.includes(id)) activePlayerIds.push(id); }
         else if (activePlayerIds.length>1) activePlayerIds = activePlayerIds.filter(x=>x!==id);
         else cb.checked = true;
         renderPlayersList();
+      });
+      const savePlayerSec = (id, val) => {
+        const clamped = clampSeconds(val);
+        const rp = roster.find(x => x.id === id);
+        if (rp) rp.pullSeconds = clamped;
+        const mp = match.players.find(x => x.id === id);
+        if (mp) mp.pullSeconds = clamped;
+        persist();
+        return clamped;
+      };
+      el.querySelectorAll('.p-sec-step').forEach(btn => btn.onclick = () => {
+        const id = btn.dataset.id, delta = Number(btn.dataset.delta);
+        const rp = roster.find(x => x.id === id);
+        const next = savePlayerSec(id, getPlayerPullSeconds(rp) + delta);
+        const inp = el.querySelector(`.p-sec-inp[data-id="${id}"]`);
+        if (inp) inp.value = next;
+      });
+      el.querySelectorAll('.p-sec-inp').forEach(inp => inp.onchange = () => {
+        inp.value = savePlayerSec(inp.dataset.id, inp.value);
       });
     }
 
@@ -2613,9 +2919,33 @@
       const snd = document.getElementById('menu-sound');
       snd.textContent = settings.soundEnabled ? 'Sound: On' : 'Sound: Off';
       snd.onclick = () => { settings.soundEnabled = !settings.soundEnabled; persist(); snd.textContent = settings.soundEnabled ? 'Sound: On' : 'Sound: Off'; };
-      if (settings.turnMode === 'auto4') { settings.turnMode = 'auto10'; persist(); }
-      const ms = document.getElementById('turn-mode-select'); ms.value = settings.turnMode;
-      ms.onchange = () => { settings.turnMode = ms.value; persist(); };
+      const ms = document.getElementById('turn-mode-select');
+      const secInp = document.getElementById('inp-timer-seconds');
+      const customBox = document.getElementById('timer-custom-box');
+      const presetBtns = document.querySelectorAll('.timer-preset-btn');
+
+      const syncTimerUI = () => {
+        ms.value = settings.turnMode;
+        secInp.value = settings.pullSeconds;
+        customBox.style.display = settings.turnMode === 'timed' ? 'flex' : 'none';
+        presetBtns.forEach(b => b.classList.toggle('active', Number(b.dataset.sec) === settings.pullSeconds));
+      };
+      const setDefaultPullSec = (val) => {
+        const prev = settings.pullSeconds;
+        settings.pullSeconds = clampSeconds(val);
+        // Keep players who were on the previous default synced unless customized
+        roster.forEach(p => { if (p.pullSeconds == null || p.pullSeconds === prev) p.pullSeconds = settings.pullSeconds; });
+        match.players.forEach(p => { if (p.pullSeconds == null || p.pullSeconds === prev) p.pullSeconds = settings.pullSeconds; });
+        persist();
+        syncTimerUI();
+      };
+      syncTimerUI();
+
+      ms.onchange = () => { settings.turnMode = ms.value; persist(); syncTimerUI(); };
+      document.getElementById('btn-timer-minus').onclick = () => setDefaultPullSec(settings.pullSeconds - 5);
+      document.getElementById('btn-timer-plus').onclick = () => setDefaultPullSec(settings.pullSeconds + 5);
+      secInp.onchange = () => setDefaultPullSec(secInp.value);
+      presetBtns.forEach(b => b.onclick = () => setDefaultPullSec(Number(b.dataset.sec)));
 
       document.getElementById('pad-undo').onclick = undo;
       document.getElementById('pad-miss').onclick = () => handleDart(0,0);
@@ -2630,7 +2960,7 @@
 
       document.getElementById('btn-add-player').onclick = () => {
         const inp = document.getElementById('inp-new-player'), nm = inp.value.trim(); if (!nm) return;
-        const p = { id:'p_'+Date.now(), name:nm };
+        const p = { id:'p_'+Date.now(), name:nm, pullSeconds:settings.pullSeconds };
         roster.push(p); activePlayerIds.push(p.id); persist(); inp.value = ''; renderPlayersList();
       };
       document.getElementById('btn-apply-players').onclick = () => { clearShield(); match = createMatch(match.gameId, match.variantId); closeModals(); renderAll(); };
