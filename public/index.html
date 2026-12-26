@@ -1042,9 +1042,9 @@
     /* UNMISTAKABLE TURN-READY HANDOFF BANNER ("TARA'S TURN!" — DOES NOT HIDE SCOREBOARD!) */
     .turn-ready-banner {
       position: fixed;
-      top: 18px;
+      bottom: 28px;
       left: 50%;
-      transform: translate(-50%, -140%);
+      transform: translate(-50%, 140%);
       z-index: 95;
       width: min(640px, calc(100vw - 24px));
       border-radius: 10px;
@@ -1052,15 +1052,15 @@
       background-color: #171B1A;
       background-image: var(--slate-image);
       background-size: cover;
-      box-shadow: 0 20px 56px rgba(0, 0, 0, 0.75);
-      padding: 14px 20px;
+      box-shadow: 0 20px 56px rgba(0, 0, 0, 0.78);
+      padding: 13px 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 14px;
       pointer-events: none;
       opacity: 0;
-      transition: transform 0.34s cubic-bezier(0.2, 0.92, 0.3, 1.04), opacity 0.24s ease;
+      transition: transform 0.32s cubic-bezier(0.2, 0.92, 0.3, 1.04), opacity 0.22s ease;
     }
     .turn-ready-banner.active {
       transform: translate(-50%, 0);
