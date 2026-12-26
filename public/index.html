@@ -4,7 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Agent Cricket Darts — Pub Chalkboard Scoreboard</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23181D1C' stroke='%23E5C972' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='16' fill='%232F6A43'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23C94637'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2" />
+  <link rel="icon" href="/favicon.ico?v=2" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
+  <link rel="manifest" href="/manifest.json?v=2" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Agent Cricket" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#181D1C" />
   <style>
     :root {
       --wall-bg: #0E0C0A;
@@ -1648,6 +1655,10 @@
     }
     .strategy-ring-glow { animation: stratPulse 1.5s ease-in-out infinite; }
 
+    @keyframes coachPop {
+      0% { transform: scale(0.985); box-shadow: 0 0 0 2px rgba(245, 212, 102, 0.55); }
+      100% { transform: scale(1); }
+    }
     .board-view-canvas:has(.coach-stack) .live-dartboard-svg {
       width: min(100%, 340px);
       max-height: clamp(210px, 34vh, 330px);
@@ -1660,6 +1671,16 @@
       max-width: 470px;
       margin-top: 2px;
     }
+    .coach-stack-wide {
+      max-width: 860px;
+      margin: 6px auto 0;
+      flex-direction: row;
+      align-items: stretch;
+    }
+    .coach-stack-wide > * { flex: 1; min-width: 0; }
+    @media (max-width: 760px) {
+      .coach-stack-wide { flex-direction: column; }
+    }
     .strategy-callout {
       display: flex;
       align-items: center;
@@ -1669,6 +1690,7 @@
       background: rgba(15, 29, 27, 0.85);
       border: 1.5px solid rgba(114, 216, 191, 0.58);
       text-align: left;
+      animation: coachPop 0.28s ease-out;
     }
     .strategy-badge {
       font-family: var(--font-score);
@@ -1698,6 +1720,7 @@
       border: 1.8px solid rgba(229, 201, 114, 0.7);
       box-shadow: inset 0 0 0 1px rgba(240, 236, 224, 0.14), 0 4px 14px rgba(0, 0, 0, 0.45);
       text-align: left;
+      animation: coachPop 0.28s ease-out;
     }
     .dojo-portrait {
       width: 42px;
@@ -2364,95 +2387,231 @@
       return null;
     }
 
-    const CLIENT_APP_VERSION = '2026.12.26.8';
+    const CLIENT_APP_VERSION = '2026.12.26.9';
 
-    // Tiny silent WAV data URI — playing it once on iOS/iPadOS switches Safari to the Media audio channel
-    // so Web Audio works even if the iPad Control Center bell/silent switch is muted!
-    const SILENT_WAV_URI = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+    // Real 16-bit PCM WAV synthesizer -> plays via pre-unlocked HTML5 <audio> elements!
+    // Works reliably on iPadOS standalone Home Screen PWAs, Roku AirPlay, Bluetooth, AND muted silent switches
+    // (where WebKit's Web Audio API oscillators frequently stay silent).
+    function synthesizeWavDataUri(notes, sampleRate = 22050) {
+      const totalDur = Math.max(0.08, ...notes.map(n => (n.delay || 0) + (n.dur || 0.12) + 0.03));
+      const numSamples = Math.ceil(totalDur * sampleRate);
+      const buffer = new ArrayBuffer(44 + numSamples * 2);
+      const view = new DataView(buffer);
+      const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + numSamples * 2, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, 1, true); // mono
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, numSamples * 2, true);
 
-    // --- SOUND FX (iOS / iPadOS Safari friendly + room-audible master gain) ---
-    class SoundFX {
-      constructor() { this.ctx = null; this.unlocked = false; this.mediaEl = null; }
-      ensure() {
-        if (!this.ctx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          if (AC) this.ctx = new AC();
+      const mix = new Float32Array(numSamples);
+      for (const n of notes) {
+        const start = Math.floor((n.delay || 0) * sampleRate);
+        const len = Math.floor((n.dur || 0.12) * sampleRate);
+        const freq = n.f || 440;
+        const amp = n.vol !== undefined ? n.vol : 0.48;
+        const wave = n.type || 'triangle';
+        for (let i = 0; i < len && start + i < numSamples; i++) {
+          const t = i / sampleRate;
+          const p = (t * freq) % 1;
+          let s = 0;
+          if (wave === 'sine') s = Math.sin(2 * Math.PI * freq * t);
+          else if (wave === 'square') s = p < 0.5 ? 0.75 : -0.75;
+          else if (wave === 'sawtooth') s = 2 * p - 1;
+          else s = 1 - 4 * Math.abs(Math.round(p - 0.25) - (p - 0.25)); // crisp triangle
+          const atk = Math.min(1, i / (sampleRate * 0.008));
+          const rel = Math.pow(Math.max(0, 1 - i / len), 1.45);
+          mix[start + i] += s * amp * atk * rel;
         }
-        return this.ctx;
+      }
+
+      for (let i = 0; i < numSamples; i++) {
+        const clamped = Math.max(-0.95, Math.min(0.95, mix[i]));
+        view.setInt16(44 + i * 2, Math.round(clamped * 32767), true);
+      }
+
+      try {
+        if (typeof Blob !== 'undefined' && typeof URL !== 'undefined' && URL.createObjectURL) {
+          return URL.createObjectURL(new Blob([buffer], { type: 'audio/wav' }));
+        }
+      } catch {}
+      const bytes = new Uint8Array(buffer);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) {
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      }
+      return 'data:audio/wav;base64,' + btoa(bin);
+    }
+
+    class SoundFX {
+      constructor() {
+        this.unlocked = false;
+        this.pool = [];
+        this.poolIdx = 0;
+        this.clips = null;
+        this.silentUri = null;
+        this.ctx = null;
+      }
+      configureSession() {
+        try {
+          if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+            navigator.audioSession.type = 'playback';
+          }
+        } catch {}
+      }
+      ensureClips() {
+        if (this.clips) return;
+        this.silentUri = synthesizeWavDataUri([{ f: 440, dur: 0.045, type: 'sine', vol: 0 }]);
+        this.clips = {
+          hit1: synthesizeWavDataUri([{ f: 392, dur: 0.12, type: 'triangle', vol: 0.62 }, { f: 523, dur: 0.10, type: 'sine', vol: 0.44, delay: 0.03 }]),
+          hit2: synthesizeWavDataUri([{ f: 494, dur: 0.11, type: 'triangle', vol: 0.62 }, { f: 659, dur: 0.15, type: 'triangle', vol: 0.66, delay: 0.06 }]),
+          hit3: synthesizeWavDataUri([{ f: 587, dur: 0.10, type: 'triangle', vol: 0.62 }, { f: 784, dur: 0.12, type: 'triangle', vol: 0.66, delay: 0.055 }, { f: 1046, dur: 0.20, type: 'sine', vol: 0.72, delay: 0.11 }]),
+          miss: synthesizeWavDataUri([{ f: 185, dur: 0.13, type: 'sine', vol: 0.55 }, { f: 138, dur: 0.17, type: 'sine', vol: 0.46, delay: 0.08 }]),
+          lock: synthesizeWavDataUri([{ f: 280, dur: 0.10, type: 'triangle', vol: 0.54 }, { f: 370, dur: 0.12, type: 'triangle', vol: 0.54, delay: 0.07 }]),
+          turn: synthesizeWavDataUri([{ f: 523, dur: 0.11, type: 'triangle', vol: 0.62 }, { f: 659, dur: 0.18, type: 'triangle', vol: 0.68, delay: 0.08 }]),
+          bull: synthesizeWavDataUri([330,349,370,349,523,659,784,1046].map((n, i) => ({ f: n, dur: i > 4 ? 0.22 : 0.10, type: i < 4 ? 'square' : 'triangle', vol: i < 4 ? 0.40 : 0.66, delay: i * 0.075 }))),
+          fanfare: synthesizeWavDataUri([523,659,784,1046,784,1046].map((f, i) => ({ f, dur: i === 5 ? 0.42 : 0.13, type: 'triangle', vol: 0.68, delay: [0,0.095,0.19,0.295,0.44,0.56][i] }))),
+          stamp: synthesizeWavDataUri([{ f: 145, dur: 0.13, type: 'sawtooth', vol: 0.46, delay: 0 }, { f: 440, dur: 0.12, type: 'triangle', vol: 0.60, delay: 0.08 }, { f: 659, dur: 0.19, type: 'triangle', vol: 0.66, delay: 0.15 }]),
+          sad: synthesizeWavDataUri([311,293,277,261].map((f, i) => ({ f, dur: i === 3 ? 0.46 : 0.20, type: 'sawtooth', vol: 0.42, delay: i * 0.22 })))
+        };
+      }
+      ensurePool() {
+        if (this.pool.length) return;
+        this.ensureClips();
+        const host = document.body || document.documentElement;
+        for (let i = 0; i < 4; i++) {
+          const a = document.createElement('audio');
+          a.setAttribute('playsinline', '');
+          a.setAttribute('webkit-playsinline', '');
+          a.preload = 'auto';
+          a.volume = 1.0;
+          a.style.display = 'none';
+          a.src = this.silentUri;
+          if (host) host.appendChild(a);
+          this.pool.push(a);
+        }
+      }
+      ensureWebAudio() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!this.ctx) this.ctx = new AC();
+          if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+          return this.ctx;
+        } catch { return null; }
+      }
+      fallbackTone(name) {
+        const c = this.ensureWebAudio();
+        if (!c || c.state !== 'running') return;
+        const defs = {
+          hit1: [[392, 0.1, 0], [523, 0.09, 0.03]],
+          hit2: [[494, 0.1, 0], [659, 0.14, 0.06]],
+          hit3: [[587, 0.09, 0], [784, 0.11, 0.055], [1046, 0.18, 0.11]],
+          miss: [[185, 0.12, 0], [138, 0.16, 0.08]],
+          lock: [[280, 0.09, 0], [370, 0.11, 0.07]],
+          turn: [[523, 0.10, 0], [659, 0.16, 0.08]],
+          bull: [[523, 0.12, 0], [659, 0.12, 0.09], [784, 0.14, 0.18], [1046, 0.24, 0.28]],
+          fanfare: [[523, 0.12, 0], [659, 0.12, 0.095], [784, 0.12, 0.19], [1046, 0.32, 0.295]],
+          stamp: [[220, 0.10, 0], [440, 0.11, 0.08], [659, 0.18, 0.15]],
+          sad: [[311, 0.18, 0], [293, 0.18, 0.2], [261, 0.35, 0.4]]
+        };
+        const seq = defs[name] || defs.hit1;
+        const now = c.currentTime;
+        seq.forEach(([freq, dur, del]) => {
+          try {
+            const osc = c.createOscillator(), g = c.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + del);
+            g.gain.setValueAtTime(0.001, now + del);
+            g.gain.linearRampToValueAtTime(0.28, now + del + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.001, now + del + dur);
+            osc.connect(g); g.connect(c.destination);
+            osc.start(now + del); osc.stop(now + del + dur + 0.02);
+          } catch {}
+        });
       }
       unlock(playChime = false) {
         if (isRemoteMode) return;
-        const ctx = this.ensure();
-        if (!ctx) return;
-        try {
-          if (!this.mediaEl) {
-            this.mediaEl = document.createElement('audio');
-            this.mediaEl.setAttribute('playsinline', '');
-            this.mediaEl.src = SILENT_WAV_URI;
-          }
-          const p = this.mediaEl.play();
-          if (p && p.catch) p.catch(() => {});
-        } catch {}
-        const finish = () => {
-          this.unlocked = ctx.state === 'running';
-          updateAudioUnlockPill();
-          if (playChime && this.unlocked) this.turn();
-        };
-        try {
-          const buf = ctx.createBuffer(1, 1, 22050);
-          const src = ctx.createBufferSource();
-          src.buffer = buf;
-          src.connect(ctx.destination);
-          src.start(0);
-        } catch {}
-        if (ctx.state === 'suspended') {
-          ctx.resume().then(finish).catch(() => updateAudioUnlockPill());
-        } else {
-          finish();
-        }
-      }
-      tone(f, dur=0.1, type='sine', vol=0.11, delay=0) {
-        if (isRemoteMode) return;
-        const ctx = this.ensure();
-        if (!ctx) return;
-        const schedule = () => {
+        this.configureSession();
+        this.ensureClips();
+        this.ensurePool();
+        this.ensureWebAudio();
+        // Unlock EVERY pooled <audio> element synchronously inside the user's tap so
+        // remote darts arriving later from Phone Remote also play loud on iPad & Roku AirPlay!
+        this.pool.forEach((a, idx) => {
           try {
-            const gain = Math.min(0.68, vol * 3.6);
-            const t = ctx.currentTime + delay;
-            const o = ctx.createOscillator();
-            const g = ctx.createGain();
-            o.type = type;
-            o.frequency.setValueAtTime(f, t);
-            g.gain.setValueAtTime(0.001, t);
-            g.gain.linearRampToValueAtTime(gain, t + 0.012);
-            g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-            o.connect(g);
-            g.connect(ctx.destination);
-            o.start(t);
-            o.stop(t + dur + 0.03);
+            a.src = (playChime && idx === 0) ? this.clips.turn : this.silentUri;
+            a.currentTime = 0;
+            a.volume = 1.0;
+            const p = a.play();
+            if (p && p.then) {
+              p.then(() => {
+                this.unlocked = true;
+                updateAudioUnlockPill();
+              }).catch(() => {
+                if (playChime && idx === 0) this.fallbackTone('turn');
+              });
+            } else {
+              this.unlocked = true;
+            }
           } catch {}
-        };
-        if (ctx.state === 'suspended') {
-          ctx.resume().then(() => { this.unlocked = true; updateAudioUnlockPill(); schedule(); }).catch(() => updateAudioUnlockPill());
-        } else {
-          schedule();
+        });
+        updateAudioUnlockPill();
+      }
+      playClip(name) {
+        if (isRemoteMode) return;
+        this.configureSession();
+        this.ensureClips();
+        this.ensurePool();
+        const uri = this.clips[name];
+        if (!uri) return;
+        const el = this.pool[this.poolIdx % this.pool.length];
+        this.poolIdx += 1;
+        try {
+          el.pause();
+          el.src = uri;
+          el.currentTime = 0;
+          el.volume = 1.0;
+          const p = el.play();
+          if (p && p.then) {
+            p.then(() => {
+              if (!this.unlocked) { this.unlocked = true; updateAudioUnlockPill(); }
+            }).catch((err) => {
+              if (err && err.name === 'AbortError') return;
+              this.fallbackTone(name);
+              if (!err || err.name === 'NotAllowedError') {
+                this.unlocked = false;
+                updateAudioUnlockPill();
+              }
+            });
+          }
+        } catch {
+          this.fallbackTone(name);
         }
       }
-      hit(m) { const b = m===3?620:m===2?490:360; this.tone(b, 0.09, 'sine', 0.14); if (m>=2) this.tone(b*1.25,0.11,'triangle',0.13,0.06); if (m===3) this.tone(b*1.5,0.16,'sine',0.16,0.11); }
-      miss() { this.tone(180,0.13,'sine',0.11); this.tone(145,0.16,'sine',0.09,0.08); }
-      lock() { this.tone(260,0.09,'sine',0.11); this.tone(330,0.11,'sine',0.1,0.07); }
-      turn() { this.tone(523,0.1,'triangle',0.14); this.tone(659,0.15,'triangle',0.14,0.08); }
-      bull() { [330,349,370,349,523,659,784,1046].forEach((n,i)=>this.tone(n,i>4?0.22:0.11,i<4?'square':'triangle',0.14,i*0.075)); }
-      fanfare() { [523,659,784,1046,784,1046].forEach((f,i)=>this.tone(f,i===5?0.42:0.13,'triangle',0.16,[0,.1,.2,.31,.46,.58][i])); }
-      stamp() { this.tone(135,0.12,'sawtooth',0.14,0); this.tone(440,0.12,'triangle',0.13,0.08); this.tone(660,0.18,'triangle',0.14,0.15); }
-      sad() { [311,293,277,261].forEach((f,i)=>this.tone(f,i===3?0.48:0.22,'sawtooth',0.11,i*0.23)); }
+      hit(m) { this.playClip(m === 3 ? 'hit3' : m === 2 ? 'hit2' : 'hit1'); }
+      miss() { this.playClip('miss'); }
+      lock() { this.playClip('lock'); }
+      turn() { this.playClip('turn'); }
+      bull() { this.playClip('bull'); }
+      fanfare() { this.playClip('fanfare'); }
+      stamp() { this.playClip('stamp'); }
+      sad() { this.playClip('sad'); }
     }
     const sfx = new SoundFX();
 
     function updateAudioUnlockPill() {
       const btn = document.getElementById('btn-unlock-sound');
       if (!btn) return;
-      const needsTap = !isRemoteMode && settings.soundEnabled && (!sfx.ctx || sfx.ctx.state !== 'running');
+      const needsTap = !isRemoteMode && settings.soundEnabled && !sfx.unlocked;
       btn.hidden = !needsTap;
     }
 
@@ -2774,7 +2933,10 @@
       const me = st.players[playerIdx];
       if (!me) return null;
       const opps = st.players.filter((_, i) => i !== playerIdx);
-      const dartsLeft = Math.max(1, 3 - (st.turnDarts ? st.turnDarts.length : 0));
+      const thrown = st.turnDarts ? st.turnDarts.length : 0;
+      const dartsLeft = Math.max(1, 3 - thrown);
+      const exactDartsLeft = Math.max(0, 3 - thrown);
+      const lastDart = thrown > 0 ? st.turnDarts[thrown - 1] : null;
       const effVal = (n) => (n === 25 ? 17.5 : n);
       const lbl = (n) => (n === 25 ? 'BULL' : String(n));
 
@@ -2800,18 +2962,48 @@
       };
 
       const makeOut = (targetVal, actionType, headline, reason, backup = null) => {
+        const needed = Math.max(0, 3 - (me.marks[targetVal] || 0));
+        const prefMult = pickMult(targetVal, actionType);
         let h = headline;
         if (targetVal === 25) {
           if (actionType === 'win') h = 'Center Bull for the match!';
           else if (actionType === 'close') h = 'Shut down Bull (25/50 pt danger)';
           else if (actionType === 'score') h = 'Pound Bull (25/50 pts) to swing lead';
         }
+        // Append live mark progress so every dart visibly updates the callout
+        if (needed > 0 && (actionType === 'open' || actionType === 'close' || actionType === 'win')) {
+          h = `${h} · ${needed} ${needed === 1 ? 'mark left!' : 'marks left'}`;
+        } else if (actionType === 'score') {
+          h = `${h} · ${exactDartsLeft === 1 ? 'Last dart' : exactDartsLeft === 0 ? 'Turn done' : `${exactDartsLeft} darts left`}`;
+        }
+
+        let liveReason = reason;
+        if (exactDartsLeft === 0) {
+          liveReason = `Turn done (${lastDart ? lastDart.shortLabel : '3 darts'}) — next turn plan: ${reason}`;
+        } else if (lastDart) {
+          const dartWord = exactDartsLeft === 1 ? 'Last dart' : `${exactDartsLeft} darts left`;
+          if (lastDart.value === targetVal && needed === 1 && actionType === 'open' && mode === 'standard') {
+            const pts = targetVal === 25 ? 25 : targetVal;
+            liveReason = `After ${lastDart.shortLabel} (${dartWord}) — 1 single closes ${lbl(targetVal)}, or ${targetVal === 25 ? 'Double Bull' : `T${targetVal}`} closes + scores +${targetVal === 25 ? 25 : pts * 2}!`;
+          } else if (lastDart.value === targetVal && needed === 1) {
+            liveReason = `After ${lastDart.shortLabel} (${dartWord}) — Just 1 more mark shuts down ${lbl(targetVal)} cleanly.`;
+          } else if (lastDart.value === targetVal && needed === 2) {
+            liveReason = `After ${lastDart.shortLabel} (${dartWord}) — Great mark! Hit a double or 2 singles on ${lbl(targetVal)} to close.`;
+          } else if (lastDart.value === targetVal && actionType === 'score') {
+            liveReason = `After ${lastDart.shortLabel} (${dartWord}) — Keep pouring points on ${lbl(targetVal)}! ${reason}`;
+          } else {
+            liveReason = `After ${lastDart.shortLabel} (${dartWord}) — ${reason}`;
+          }
+        } else {
+          liveReason = `3 darts left — ${reason}`;
+        }
+
         return {
           targetVal,
-          preferredMult: pickMult(targetVal, actionType),
+          preferredMult: prefMult,
           actionType,
           headline: h,
-          reason,
+          reason: liveReason,
           backupTarget: backup
         };
       };
@@ -3038,8 +3230,23 @@
       const tLbl = targetVal === 25 ? 'Bull' : String(targetVal);
       const list = Array.isArray(recentThrows) ? recentThrows : [];
       const tAim = getAimCoords(targetVal, targetVal === 25 ? 2 : 3);
+      const fmtThrow = (t) => (!t || !t.value || !t.mult) ? 'MISS' : (t.value === 25 ? (t.mult === 2 ? 'DBULL' : 'BULL') : `${t.mult === 3 ? 'T' : t.mult === 2 ? 'D' : 'S'}${t.value}`);
 
-      // Filter to throws intended for this target (or landing within 2 wedges / 85px of Bull)
+      if (list.length === 0) {
+        return {
+          pattern: 'ready',
+          severity: 'nudge',
+          title: `Ready on ${tLbl}`,
+          tip: `Plant your front foot, line up eye and elbow with ${tLbl}, and throw Dart 1 at a calm tempo — Sensei tracks every dart.`,
+          centroid: null
+        };
+      }
+
+      const last = list[list.length - 1];
+      const lastLbl = fmtThrow(last);
+      const dartCount = list.length;
+
+      // Filter to throws intended for this target (or landing within 2 wedges / 88px of Bull)
       const adj = getDirectionalNeighbors(targetVal);
       const nearSet = new Set([targetVal, ...adj.left, ...adj.right]);
       const matched = list.filter(t => {
@@ -3048,13 +3255,103 @@
         return nearSet.has(t.value);
       }).slice(-9);
 
+      // Compute immediate single-dart reaction for Darts 1–2 (or right after switching targets!)
       if (matched.length < 3) {
+        const lx = typeof last.tapX === 'number' ? last.tapX : tAim.x;
+        const ly = typeof last.tapY === 'number' ? last.tapY : tAim.y;
+        const dx = lx - tAim.x;
+        const dy = ly - tAim.y;
+
+        // Optional 2-dart mini centroid so grouping marker appears early
+        let miniCentroid = null;
+        if (matched.length === 2) {
+          const mx = matched.reduce((s, t) => s + (typeof t.tapX === 'number' ? t.tapX : tAim.x), 0) / 2;
+          const my = matched.reduce((s, t) => s + (typeof t.tapY === 'number' ? t.tapY : tAim.y), 0) / 2;
+          miniCentroid = { x: Math.max(16, Math.min(404, mx)), y: Math.max(16, Math.min(404, my)) };
+        }
+
+        // Did the player just nail their previous target and shift strategy to a brand-new number?
+        if (last.intendedTarget && last.intendedTarget !== targetVal && last.value === last.intendedTarget) {
+          const prevLbl = last.intendedTarget === 25 ? 'Bull' : String(last.intendedTarget);
+          return {
+            pattern: 'target_shift',
+            severity: 'praise',
+            title: `Target Shifted → ${tLbl} (After ${lastLbl})`,
+            tip: `Crisp ${lastLbl} on ${prevLbl}! Now reset your sight line onto ${tLbl} and drop straight into the new height without rushing.`,
+            centroid: miniCentroid
+          };
+        }
+
+        if (last.value === targetVal && (last.mult === 3 || (targetVal === 25 && last.mult === 2))) {
+          return {
+            pattern: 'pure_hit',
+            severity: 'praise',
+            title: `Pure ${lastLbl}! (Dart #${dartCount})`,
+            tip: `Textbook ${lastLbl}! Freeze that exact grip, elbow height, and follow-through — stack your next dart right on top of it.`,
+            centroid: miniCentroid
+          };
+        }
+        if (last.value === targetVal) {
+          if (targetVal === 25) {
+            return {
+              pattern: 'on_target',
+              severity: 'praise',
+              title: `On the Bull · ${lastLbl} (#${dartCount})`,
+              tip: `Clean outer Bull! Add a touch more crisp finger extension straight through the center to drop the next dart into Double Bull.`,
+              centroid: miniCentroid
+            };
+          }
+          if (last.mult === 2) {
+            return {
+              pattern: 'high_hit',
+              severity: 'nudge',
+              title: `High on ${tLbl} · ${lastLbl} (#${dartCount})`,
+              tip: `Great straight line on ${tLbl}, just high in the double ring! Delay release a split-second so the next dart drops into T${tLbl}.`,
+              centroid: miniCentroid
+            };
+          }
+          return {
+            pattern: 'on_target',
+            severity: 'praise',
+            title: `On Target · ${lastLbl} (#${dartCount})`,
+            tip: `Solid line on ${tLbl}! Use that ${lastLbl} as a visual marker and mirror the exact same arm arc ${dy < -10 ? 'a hair lower' : dy > 10 ? 'a hair higher' : 'right into the triple bed'}.`,
+            centroid: miniCentroid
+          };
+        }
+        if (!last.value || !last.mult) {
+          return {
+            pattern: 'miss_reset',
+            severity: 'fix',
+            title: `Off Board · ${lastLbl} (#${dartCount})`,
+            tip: `Shake off the miss — pause, plant your front foot, and aim smoothly for the wide ${targetVal === 25 ? 'outer Bull ring' : `outer ${tLbl} single bed`} to lock rhythm back in.`,
+            centroid: miniCentroid
+          };
+        }
+        if (adj.left.includes(last.value)) {
+          return {
+            pattern: 'single_left',
+            severity: 'fix',
+            title: `Pulled Left → ${lastLbl} (#${dartCount})`,
+            tip: `That ${lastLbl} drifted left of ${tLbl}. Tuck your elbow cleanly under your sight line and extend straight at the ${tLbl} wire instead of pulling across.`,
+            centroid: miniCentroid
+          };
+        }
+        if (adj.right.includes(last.value)) {
+          return {
+            pattern: 'single_right',
+            severity: 'fix',
+            title: `Pushed Right → ${lastLbl} (#${dartCount})`,
+            tip: `That ${lastLbl} pushed right of ${tLbl}. Keep your wrist straight and neutral on release instead of opening outward.`,
+            centroid: miniCentroid
+          };
+        }
+        const dirWord = Math.abs(dx) >= Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'high' : 'low');
         return {
-          pattern: 'warming_up',
+          pattern: 'stray_reset',
           severity: 'nudge',
-          title: `Warming Up on ${tLbl}`,
-          tip: `Line up your eye, elbow, and the ${tLbl} bed in one calm vertical plane. Log ${3 - matched.length} more dart${3 - matched.length === 1 ? '' : 's'} so Sensei can read your grouping!`,
-          centroid: null
+          title: `Refocus on ${tLbl} · Last ${lastLbl}`,
+          tip: `Last dart landed ${dirWord} on ${lastLbl}. Slow your drawback, lock eyes on the ${tLbl} bed, and hinge smoothly from a still elbow.`,
+          centroid: miniCentroid
         };
       }
 
@@ -3086,43 +3383,58 @@
       const rightName = rightHits.length ? String(rightHits[rightHits.length - 1].value) : (adj.right[0] ? String(adj.right[0]) : 'right');
       const sideText = (dir) => targetVal === 25 ? `${dir} of Bull` : `${dir} into ${dir === 'left' ? leftName : rightName}`;
 
+      // Live per-dart prefix so Dart 3, 4, 5+ ALWAYS visibly react to the exact dart just thrown!
+      let lastCue = '';
+      if (last.value === targetVal && (last.mult === 3 || (targetVal === 25 && last.mult === 2))) lastCue = `Boom — nailed ${lastLbl}! `;
+      else if (last.value === targetVal) lastCue = `Nice ${lastLbl} (${N} darts read). `;
+      else if (!last.value || !last.mult) lastCue = `Off-board ${lastLbl} — `;
+      else if (adj.left.includes(last.value)) lastCue = `Pulled into ${lastLbl} — `;
+      else if (adj.right.includes(last.value)) lastCue = `Pushed into ${lastLbl} — `;
+      else lastCue = `After ${lastLbl} — `;
+
+      const withLive = (obj) => ({
+        ...obj,
+        title: `${obj.title} · ${lastLbl}`,
+        tip: `${lastCue}${obj.tip}`
+      });
+
       if (radialSpread <= 18 && biasMag <= 14 && hitRate >= 0.70) {
-        return { pattern: 'tight_laser', severity: 'praise', title: `Laser Grouping on ${tLbl}`, tip: `Razor-tight grouping on ${tLbl} — your release is locked in! Hold this exact tempo and finish with full finger extension toward the bed.`, centroid };
+        return withLive({ pattern: 'tight_laser', severity: 'praise', title: `Laser on ${tLbl}`, tip: `Razor-tight grouping on ${tLbl} — hold this exact tempo and finish with full finger extension toward the bed.`, centroid });
       }
       if (radialSpread <= 22 && biasMag >= 16) {
         if (Math.abs(meanDx) >= Math.abs(meanDy)) {
           const dir = meanDx < 0 ? 'left' : 'right';
           const opp = dir === 'left' ? 'right' : 'left';
-          return { pattern: 'tight_offset', severity: 'fix', title: `Tight Group · Slightly ${dir === 'left' ? 'Left' : 'Right'}`, tip: `Your grouping is super tight, just sitting ${sideText(dir)} — the easiest fix in darts! Shift your front foot one inch ${opp} without changing your smooth swing.`, centroid };
+          return withLive({ pattern: 'tight_offset', severity: 'fix', title: `Tight Group ${dir === 'left' ? 'Left' : 'Right'}`, tip: `Super tight group sitting ${sideText(dir)} — shift your front foot one inch ${opp} without changing your smooth swing.`, centroid });
         }
         const hi = meanDy < 0;
-        return { pattern: 'tight_offset', severity: 'fix', title: `Tight Group · Slightly ${hi ? 'High' : 'Low'}`, tip: `Great tight grouping, just landing ${hi ? 'high' : 'low'} of ${tLbl}! ${hi ? 'Delay release a split-second and extend fully through the target.' : 'Lift your set-point elbow slightly and release cleanly on the upswing.'}`, centroid };
+        return withLive({ pattern: 'tight_offset', severity: 'fix', title: `Tight Group ${hi ? 'High' : 'Low'}`, tip: `Tight grouping landing ${hi ? 'high' : 'low'} of ${tLbl}! ${hi ? 'Delay release a split-second and extend fully through the target.' : 'Lift your set-point elbow slightly and release cleanly on the upswing.'}`, centroid });
       }
       if ((meanDx <= -15 && Math.abs(meanDx) > 1.1 * Math.abs(meanDy)) || leftHits.length / N >= 0.35) {
-        return { pattern: 'lateral_drift_left', severity: 'fix', title: `Drifting Left${targetVal === 25 ? '' : ' into ' + leftName}`, tip: `You're drifting ${sideText('left')} on ${tLbl}, usually from pulling across your body. Square your shoulder, tuck your elbow under your sight line, and follow straight at the wire.`, centroid };
+        return withLive({ pattern: 'lateral_drift_left', severity: 'fix', title: `Drifting Left${targetVal === 25 ? '' : ' (' + leftName + ')'}`, tip: `Drifting ${sideText('left')} on ${tLbl} from pulling across your body. Tuck your elbow under your sight line and follow straight at the wire.`, centroid });
       }
       if ((meanDx >= 15 && Math.abs(meanDx) > 1.1 * Math.abs(meanDy)) || rightHits.length / N >= 0.35) {
-        return { pattern: 'lateral_drift_right', severity: 'fix', title: `Pushing Right${targetVal === 25 ? '' : ' into ' + rightName}`, tip: `You're pushing ${sideText('right')} on ${tLbl}, often from opening the wrist on release. Pull straight back toward your eye and keep your wrist neutral through follow-through.`, centroid };
+        return withLive({ pattern: 'lateral_drift_right', severity: 'fix', title: `Pushing Right${targetVal === 25 ? '' : ' (' + rightName + ')'}`, tip: `Pushing ${sideText('right')} on ${tLbl} from opening the wrist on release. Pull straight back toward your eye with a neutral wrist.`, centroid });
       }
       if (meanDy <= -16 && Math.abs(meanDy) >= Math.abs(meanDx)) {
-        return { pattern: 'vertical_high', severity: 'fix', title: `Sailing High on ${tLbl}`, tip: `Your line on ${tLbl} is solid, but darts are sailing high from an early release. Smooth out your acceleration and let your forearm extend further before releasing.`, centroid };
+        return withLive({ pattern: 'vertical_high', severity: 'fix', title: `Sailing High on ${tLbl}`, tip: `Line on ${tLbl} is solid, just sailing high from an early release. Let your forearm extend further before releasing.`, centroid });
       }
       if (meanDy >= 16 && Math.abs(meanDy) >= Math.abs(meanDx)) {
-        return { pattern: 'vertical_low', severity: 'fix', title: `Dropping Low on ${tLbl}`, tip: `Your horizontal line on ${tLbl} is right there, just dropping low from a late release or dipping elbow. Lift your elbow slightly at set point and commit to a crisp follow-through.`, centroid };
+        return withLive({ pattern: 'vertical_low', severity: 'fix', title: `Dropping Low on ${tLbl}`, tip: `Horizontal line on ${tLbl} is right there, just dropping low. Lift your elbow slightly at set point and commit to a crisp follow-through.`, centroid });
       }
       if (spreadX <= 22 && spreadY >= 30 && spreadY / Math.max(spreadX, 1) >= 1.45) {
-        return { pattern: 'vertical_scatter', severity: 'nudge', title: `Straight Line · Height Drift`, tip: `Awesome straight line on ${tLbl} — only your height is varying dart to dart. Pause briefly at the same set point before each throw so your release timing stays identical.`, centroid };
+        return withLive({ pattern: 'vertical_scatter', severity: 'nudge', title: `Height Drift on ${tLbl}`, tip: `Straight line on ${tLbl} — only height varies dart to dart. Pause briefly at the same set point before each throw.`, centroid });
       }
       if (spreadX >= 28 && (adjHits.length / N >= 0.40 || spreadX > 1.35 * spreadY)) {
         const pair = targetVal === 25 ? 'both sides of Bull' : `${adj.adjacent[0]} and ${adj.adjacent[1]}`;
-        return { pattern: 'horizontal_scatter', severity: 'fix', title: `Splitting Sides of ${tLbl}`, tip: `Darts are splitting ${pair} from side-to-side sway. Anchor your front foot firmly and hinge only from a still, locked elbow.`, centroid };
+        return withLive({ pattern: 'horizontal_scatter', severity: 'fix', title: `Splitting ${tLbl}`, tip: `Darts are splitting ${pair} from side-to-side sway. Anchor your front foot firmly and hinge only from a still, locked elbow.`, centroid });
       }
       if (radialSpread >= 38 || missRate >= 0.30) {
         const bed = targetVal === 25 ? 'whole outer Bull ring' : `wide outer ${tLbl} single bed`;
-        return { pattern: 'wide_scatter', severity: 'nudge', title: `Reset Your Rhythm`, tip: `Take a breath and aim for the ${bed} to build rhythm first. Plant your stance, keep your head still, and throw all three darts at the same calm tempo.`, centroid };
+        return withLive({ pattern: 'wide_scatter', severity: 'nudge', title: `Reset Rhythm`, tip: `Take a breath and aim for the ${bed} to build rhythm first. Keep your head still and throw at one calm tempo.`, centroid });
       }
       const hitPct = Math.round(hitRate * 100);
-      return { pattern: 'steady_progress', severity: 'praise', title: `Steady Form on ${tLbl}`, tip: `Solid ${hitPct}% accuracy on ${tLbl} — you're right in the zone! Use your first dart as a visual marker and follow the exact same arc to stack darts two and three.`, centroid };
+      return withLive({ pattern: 'steady_progress', severity: 'praise', title: `Steady on ${tLbl} (${hitPct}%)`, tip: `Solid ${hitPct}% accuracy on ${tLbl}! Use your first dart as a visual marker and mirror the exact same arc.`, centroid });
     }
 
     function cancelBotTurn() {
@@ -3229,10 +3541,15 @@
     const shouldPlaySound = () => settings.soundEnabled && !isRemoteMode;
 
     function buildLiveStateSnapshot() {
+      const trimmedLog = {};
+      for (const [k, arr] of Object.entries(playerThrowLog || {})) {
+        if (Array.isArray(arr) && arr.length) trimmedLog[k] = arr.slice(-12);
+      }
       return {
         match: cloneSnap(match),
         roster,
         activePlayerIds,
+        playerThrowLog: trimmedLog,
         viewMode: settings.viewMode,
         turnMode: settings.turnMode,
         pullSeconds: settings.pullSeconds,
@@ -3924,7 +4241,13 @@
       clearShield();
       hideTurnReadyBanner();
       if (match.history.length) {
-        match = { ...match.history[match.history.length - 1], history: match.history.slice(0, -1) };
+        const prev = match.history[match.history.length - 1];
+        const prevP = prev.players && prev.players[prev.currentPlayerIndex];
+        const curP = match.players && match.players[prev.currentPlayerIndex];
+        if (prevP && curP && curP.dartsThrown > prevP.dartsThrown && playerThrowLog[prevP.name] && playerThrowLog[prevP.name].length) {
+          playerThrowLog[prevP.name].pop();
+        }
+        match = { ...prev, history: match.history.slice(0, -1) };
       } else if (match.phase === 'pull_darts') {
         match.phase = 'playing';
       }
@@ -4017,7 +4340,7 @@
       return { nums, reqMult };
     }
 
-    function renderCoachStackHTML() {
+    function renderCoachStackHTML(wide = false) {
       if (!settings.strategyMode && !settings.dojoCoach) return '';
       const cur = match.players[match.currentPlayerIndex];
       if (!cur) return '';
@@ -4040,11 +4363,13 @@
           const active = getActiveTargetNums(match);
           const hint = getPrompt(match);
           const tgt = active.nums.size ? `#${[...active.nums][0]}` : '20';
+          const left = Math.max(0, 3 - (match.turnDarts ? match.turnDarts.length : 0));
+          const last = match.turnDarts && match.turnDarts.length ? match.turnDarts[match.turnDarts.length - 1] : null;
           html += `<div class="strategy-callout">
             <span class="strategy-badge">AIM ${tgt}</span>
             <div class="strategy-copy">
-              <div class="strategy-head">Optimal Target Focus</div>
-              <div class="strategy-reason">${esc(hint || 'Keep steady tempo on your primary scoring bed.')}</div>
+              <div class="strategy-head">Optimal Target Focus · ${left === 0 ? 'Turn done' : `${left} dart${left===1?'':'s'} left`}</div>
+              <div class="strategy-reason">${esc(last ? `After ${last.shortLabel} — ` : '')}${esc(hint || 'Keep steady tempo on your primary scoring bed.')}</div>
             </div>
           </div>`;
         }
@@ -4074,7 +4399,7 @@
         }
       }
 
-      return html ? `<div class="coach-stack">${html}</div>` : '';
+      return html ? `<div class="coach-stack ${wide ? 'coach-stack-wide' : ''}">${html}</div>` : '';
     }
 
     function renderLiveDartboardSVG(svgId = 'live-dartboard-svg') {
@@ -4318,7 +4643,7 @@
 
       // === VIEW 2: BIG TOTAL SCORES ===
       if (view === 'big' || (view === 'classic' && def.layout !== 'cricket')) {
-        stage.innerHTML = `<div class="big-scores-grid">${pls.map((p, i) => {
+        stage.innerHTML = `<div style="width:100%;display:flex;flex-direction:column;align-items:center;"><div class="big-scores-grid">${pls.map((p, i) => {
           const act = i === match.currentPlayerIndex;
           const pill = playerContextPill(p);
           return `<div class="big-score-col ${act?'active':'inactive'} ${p.eliminated?'eliminated':''}">
@@ -4328,7 +4653,7 @@
             <div class="big-score-sub">${p.dartsThrown} darts · Best ${p.bestTurn}</div>
             ${pill ? `<div class="big-score-pill">${esc(pill)}</div>` : ''}
           </div>`;
-        }).join('')}</div>`;
+        }).join('')}</div>${renderCoachStackHTML(true)}</div>`;
         renderTurnDock();
         return;
       }
@@ -4363,6 +4688,7 @@
           ${others.length ? `<div class="spotlight-bench">
             ${others.map(({p}) => `<div class="bench-chip"><span class="bench-chip-name">${esc(p.name)}</span><span class="bench-chip-score">${playerDisplayScore(p)}</span></div>`).join('')}
           </div>` : ''}
+          ${renderCoachStackHTML(true)}
         </div>`;
         renderTurnDock();
         return;
@@ -4394,13 +4720,13 @@
         return `<div class="cricket-row ${dead?'dead':''}" style="grid-template-columns:${cols};"><div class="cricket-spine-cell">${lbl}</div>${pls.map((p,i)=>`<div class="cricket-mark-cell ${match.currentPlayerIndex===i?'':'inactive-col'}">${renderChalkMark(p.marks[t], i*7+ri)}</div>`).join('')}${strike}</div>`;
       }).join('');
 
-      stage.innerHTML = `<div class="cricket-board">
+      stage.innerHTML = `<div style="width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;"><div class="cricket-board">
         <div class="cricket-header-row" style="grid-template-columns:${cols};">
           ${hcells}
           <svg class="chalk-hline-svg" viewBox="0 0 1000 8" preserveAspectRatio="none"><path d="M 4 4 Q 500 2 996 5" stroke="rgba(226,221,206,0.48)" stroke-width="3" fill="none" filter="url(#chalk-rough)"/></svg>
         </div>
         <div class="cricket-rows">${rows}</div>
-      </div>`;
+      </div>${renderCoachStackHTML(true)}</div>`;
       renderTurnDock();
     }
 
@@ -5111,9 +5437,9 @@
       syncCoachToggles();
       updateAudioUnlockPill();
 
-      // Auto-unlock Web Audio on the very first touch/click/keypress on iPad/TV
+      // Auto-unlock HTML5 WAV audio pool + Web Audio on the very first touch/click/keypress on iPad/TV
       const autoUnlockAudio = () => {
-        if (!isRemoteMode && settings.soundEnabled && (!sfx.ctx || sfx.ctx.state !== 'running')) {
+        if (!isRemoteMode && settings.soundEnabled && !sfx.unlocked) {
           sfx.unlock(false);
         }
       };
@@ -5323,6 +5649,9 @@
         if (st.match.phase !== 'finished') lastVictory = null;
         if (Array.isArray(st.roster) && st.roster.length) roster = st.roster;
         if (Array.isArray(st.activePlayerIds) && st.activePlayerIds.length) activePlayerIds = st.activePlayerIds;
+        if (st.playerThrowLog && typeof st.playerThrowLog === 'object') {
+          playerThrowLog = JSON.parse(JSON.stringify(st.playerThrowLog));
+        }
         if (st.turnMode) settings.turnMode = st.turnMode;
         if (typeof st.pullSeconds === 'number') settings.pullSeconds = clampSeconds(st.pullSeconds);
         if (typeof st.strategyMode === 'boolean') settings.strategyMode = st.strategyMode;
