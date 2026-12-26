@@ -1789,7 +1789,7 @@
     const sfx = new SoundFX();
 
     // --- STATE ---
-    let settings = { viewMode:'classic', turnMode:'timed', pullSeconds:30, soundEnabled:true, animationsEnabled:true, alexaEnabled:false, alexaWebhooks:{bullseye:''}, alexaTriggers:{bullseye:true,hat_trick:true,game_win:true,ton_100:false} };
+    let settings = { viewMode:'board', defaultBoardV4:true, turnMode:'timed', pullSeconds:30, soundEnabled:true, animationsEnabled:true, alexaEnabled:false, alexaWebhooks:{bullseye:''}, alexaTriggers:{bullseye:true,hat_trick:true,game_win:true,ton_100:false} };
     let roster = [
       { id:'p1', name:'Tara', pullSeconds:30 },
       { id:'p2', name:'Dad', pullSeconds:30 },
@@ -1809,7 +1809,15 @@
     };
 
     try {
-      const s = localStorage.getItem('ac_v3_settings'); if (s) settings = {...settings, ...JSON.parse(s)};
+      const s = localStorage.getItem('ac_v3_settings');
+      if (s) {
+        const parsed = JSON.parse(s);
+        settings = {...settings, ...parsed};
+        if (!parsed.defaultBoardV4) {
+          settings.viewMode = 'board';
+          settings.defaultBoardV4 = true;
+        }
+      }
       const r = localStorage.getItem('ac_v3_roster'); if (r) roster = JSON.parse(r);
       const rc = localStorage.getItem('ac_v3_records'); if (rc) allRecords = JSON.parse(rc);
     } catch {}
@@ -2197,24 +2205,23 @@
 
     function showTurnReadyBanner() {
       const el = document.getElementById('turn-ready-banner');
-      if (!el || match.phase === 'finished') return;
+      if (!el || match.phase !== 'playing' || match.turnDarts.length > 0) return;
       const cur = match.players[match.currentPlayerIndex];
       const flight = PLAYER_FLIGHTS[match.currentPlayerIndex % PLAYER_FLIGHTS.length];
       const needLine = getPlayerNeedSummary(match, match.currentPlayerIndex);
       const possessive = cur.name.endsWith('s') || cur.name.endsWith('S') ? `${cur.name}'` : `${cur.name}'s`;
+      const canUndo = match.history.length > 0;
 
       el.innerHTML = `
         <div class="trb-left">
           <div class="trb-title"><span class="flight-dot" style="background:${flight.main};width:13px;height:13px;"></span>${esc(possessive)} Turn!</div>
           <div class="trb-need">${esc(needLine)}</div>
         </div>
-        <button id="trb-undo-btn" class="trb-undo-btn" type="button">Wrong turn? Undo</button>
+        ${canUndo ? '<button id="trb-undo-btn" class="trb-undo-btn" type="button">Wrong turn? Undo</button>' : ''}
       `;
-      document.getElementById('trb-undo-btn').onclick = (e) => { e.stopPropagation(); hideTurnReadyBanner(); undo(); };
-      el.onclick = hideTurnReadyBanner;
+      const undoBtn = document.getElementById('trb-undo-btn');
+      if (undoBtn) undoBtn.onclick = (e) => { e.stopPropagation(); hideTurnReadyBanner(); undo(); };
       el.classList.add('active');
-      clearTimeout(turnBannerTimer);
-      turnBannerTimer = setTimeout(hideTurnReadyBanner, 3600);
     }
 
     function clearShield() {
@@ -2728,6 +2735,7 @@
       const cur = match.players[match.currentPlayerIndex];
       const nxt = match.players[(match.currentPlayerIndex + 1) % match.players.length];
       if (match.phase === 'pull_darts') {
+        hideTurnReadyBanner();
         const auto = settings.turnMode === 'timed';
         const rem = Math.max(0, shieldEndTime - Date.now());
         const pct = auto && shieldDurationMs > 0 ? Math.min(100, (rem / shieldDurationMs) * 100) : 100;
@@ -2751,6 +2759,8 @@
         }).join('')}</div>
       </div>`;
       dock.querySelectorAll('[data-u]').forEach(el => (el.onclick = undo));
+      if (match.phase === 'playing' && match.turnDarts.length === 0) showTurnReadyBanner();
+      else hideTurnReadyBanner();
     }
 
     function buildBoard() {
