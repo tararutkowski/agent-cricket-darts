@@ -6,8 +6,6 @@ compatibility_date = "2026-01-01"
 directory = "./public"
 binding = "ASSETS"
 
-# After running: npx wrangler kv namespace create DARTS_KV
-# Paste your namespace ID below to enable persistent Hall of Fame & live ESP32 hits:
-# [[kv_namespaces]]
-# binding = "DARTS_KV"
-# id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
+[[kv_namespaces]]
+binding = "DARTS_KV"
+id = "58369e83682e4612baa0fb4a75e75804"

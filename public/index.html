@@ -1056,7 +1056,7 @@
         <div id="drawer-brand-art" class="drawer-brand-art"></div>
         <div>
           <div style="font-weight:700;font-size:0.94rem;">Agent Cricket Darts</div>
-          <div style="font-size:0.74rem;color:var(--chalk-muted);">Pub Chalkboard · 20 WMG08580 Games</div>
+          <div id="esp32-sync-status" style="font-size:0.74rem;color:var(--chalk-muted);">Pub Chalkboard · 20 WMG08580 Games</div>
         </div>
       </div>
 
@@ -1525,12 +1525,22 @@
       }
     }
 
+    const isHostedHttp = () => /^https?:$/i.test(window.location.protocol);
+
     function flashAlexaEdge() {
       document.body.classList.remove('alexa-flashing'); void document.body.offsetWidth;
       document.body.classList.add('alexa-flashing');
       setTimeout(() => document.body.classList.remove('alexa-flashing'), 2400);
       if (settings.alexaEnabled && settings.alexaWebhooks.bullseye) {
-        fetch(settings.alexaWebhooks.bullseye, { method:'GET', mode:'no-cors' }).catch(()=>{});
+        if (isHostedHttp()) {
+          fetch('/api/alexa-trigger', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ webhookUrl: settings.alexaWebhooks.bullseye })
+          }).catch(() => {});
+        } else {
+          fetch(settings.alexaWebhooks.bullseye, { method:'GET', mode:'no-cors' }).catch(()=>{});
+        }
       }
     }
 
@@ -1723,11 +1733,18 @@
         const mpr = w.roundsPlayed>0 ? +(w.totalMarks/w.roundsPlayed).toFixed(2) : w.totalMarks;
         const val = ['x01','no_score_cricket','count_up','round_the_clock','steeplechase','shove_a_penny'].includes(match.gameId) ? w.dartsThrown : (match.gameId==='cricket'?(w.score||Math.round(mpr*100)):w.score);
         const disp = match.gameId==='cricket' ? `${w.score} pts · ${mpr} MPR` : ['x01','no_score_cricket','count_up','round_the_clock','steeplechase','shove_a_penny'].includes(match.gameId) ? `${w.dartsThrown} darts` : `${w.score} pts`;
-        const rec = { _uid:'r_'+Date.now(), gameId:match.gameId, gameName:def.name, variantLabel:match.variant.label, playerName:w.name, metricValue:val, metricDisplay:disp, date:new Date().toISOString() };
+        const rec = { _uid:'r_'+Date.now(), gameId:match.gameId, gameName:def.name, variantLabel:match.variant.label, playerName:w.name, metricValue:val, metricDisplay:disp, higherIsBetter:def.higherIsBetter, date:new Date().toISOString() };
         const list = [...(allRecords[match.gameId]||[]), rec];
         list.sort((a,b)=>def.higherIsBetter?b.metricValue-a.metricValue:a.metricValue-b.metricValue);
         allRecords[match.gameId] = list.slice(0,10);
         persist();
+        if (isHostedHttp()) {
+          fetch('/api/records', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(rec)
+          }).catch(() => {});
+        }
         const rank = list.findIndex(x=>x._uid===rec._uid);
         lastVictory = { top3:list.slice(0,3), rankAchieved:rank>=0&&rank<3?rank+1:null };
         if (settings.soundEnabled) sfx.fanfare();
@@ -2276,6 +2293,65 @@
           else openDrawer('command-drawer', true);
         }
       });
+      startLiveBoardSync();
+    }
+
+    function startLiveBoardSync() {
+      if (!isHostedHttp()) return;
+      const statusEl = document.getElementById('esp32-sync-status');
+
+      fetch('/api/records')
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (data && data.ok && data.records && typeof data.records === 'object') {
+            for (const [gid, entries] of Object.entries(data.records)) {
+              if (Array.isArray(entries) && entries.length) allRecords[gid] = entries;
+            }
+            persist();
+          }
+        }).catch(() => {});
+
+      let lastSeq = null;
+      let inFlight = false;
+
+      const pollOnce = async () => {
+        if (inFlight) return;
+        inFlight = true;
+        try {
+          const url = lastSeq === null ? '/api/poll?since=0' : `/api/poll?since=${lastSeq}`;
+          const res = await fetch(url, { cache: 'no-store' });
+          if (!res.ok) return;
+          const data = await res.json();
+          if (lastSeq === null) {
+            lastSeq = typeof data.seq === 'number' ? data.seq : 0;
+            if (statusEl) statusEl.textContent = 'Live ESP32 Sync: Listening';
+            return;
+          }
+          if (typeof data.seq === 'number' && data.seq > lastSeq) {
+            lastSeq = data.seq;
+          }
+          if (Array.isArray(data.events) && data.events.length) {
+            for (const ev of data.events) {
+              if (ev.action === 'next') nextTurn();
+              else if (ev.action === 'undo') undo();
+              else if (typeof ev.value === 'number' && typeof ev.mult === 'number') {
+                handleDart(ev.value, ev.mult);
+                if (statusEl) {
+                  const lbl = makeDart(ev.value, ev.mult).shortLabel;
+                  statusEl.textContent = `ESP32 Live · Last hit: ${lbl}`;
+                }
+              }
+            }
+          }
+        } catch {
+          // ignore transient offline hiccups
+        } finally {
+          inFlight = false;
+        }
+      };
+
+      pollOnce();
+      setInterval(pollOnce, 450);
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
