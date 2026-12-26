@@ -4,14 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Agent Cricket Darts — Pub Chalkboard Scoreboard</title>
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2" />
-  <link rel="icon" href="/favicon.ico?v=2" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
-  <link rel="manifest" href="/manifest.json?v=2" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=3" />
+  <link rel="icon" href="/favicon.ico?v=3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3" />
+  <link rel="manifest" href="/manifest.json?v=3" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Agent Cricket" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#181D1C" />
+  <meta name="theme-color" content="#1B201F" />
   <style>
     :root {
       --wall-bg: #0E0C0A;
@@ -2387,7 +2387,7 @@
       return null;
     }
 
-    const CLIENT_APP_VERSION = '2026.12.26.9';
+    const CLIENT_APP_VERSION = '2026.12.26.10';
 
     // Real 16-bit PCM WAV synthesizer -> plays via pre-unlocked HTML5 <audio> elements!
     // Works reliably on iPadOS standalone Home Screen PWAs, Roku AirPlay, Bluetooth, AND muted silent switches
@@ -5429,7 +5429,14 @@
     function boot() {
       const slateUrl = generateWeatheredSlateDataURL();
       if (slateUrl) document.documentElement.style.setProperty('--slate-image', `url('${slateUrl}')`);
-      document.getElementById('drawer-brand-art').innerHTML = agentCricketEmblemSVG();
+      const brandArt = document.getElementById('drawer-brand-art');
+      if (brandArt) {
+        if (isHostedHttp()) {
+          brandArt.innerHTML = `<img src="/logo-emblem.png?v=3" alt="Agent Cricket" style="width:100%;height:100%;border-radius:50%;display:block;object-fit:cover;" />`;
+        } else {
+          brandArt.innerHTML = agentCricketEmblemSVG();
+        }
+      }
 
       if (isRemoteMode) document.body.classList.add('remote-mode');
       buildBoard();

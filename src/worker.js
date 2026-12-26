@@ -19,7 +19,7 @@
  *  POST /api/alexa-trigger  <- Server-side proxy for Alexa Routine webhooks (Voice Monkey / IFTTT)
  */
 
-const APP_VERSION = '2026.12.26.9';
+const APP_VERSION = '2026.12.26.10';
 const RECORDS_KEY = 'all_time_records_v1';
 const HISTORY_KEY = 'player_history_v1';
 
